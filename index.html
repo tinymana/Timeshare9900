@@ -477,7 +477,7 @@ function jobMemo(d,j){
  case 'cancel':return r(x.r)+' called to cancel. Display the reservation (1), then use X and confirm the cancellation.';
  case 'owner':return o(x.owner)+' requests '+x.n+' nights from '+date(a)+' in '+x.u+'. Enter an Owner reservation with account number in 2.';
  case 'agreement':return o(x.owner)+' requests rental agreement '+x.target+'. Open the master record and use R.';
- case 'note':return o(x.owner)+' requests a service record. Enter exact note: '+x.note+' (N in 13).';
+ case 'note':return o(x.owner)+' requests a service record. Enter exact note: '+x.note+' (13, N, then F1).';
  }
 }
 function canUse(s,d){return !s.finished&&active(s).some(p=>p.code===d.code)}
@@ -693,7 +693,7 @@ let state, page=0,stack=[],ctx={},sound=false,audio, msg='',dirty=true,saveEnabl
 try{state=E.load(localStorage.getItem(SAVE))}catch{}if(!state)state=E.newGame();
 const db=()=>E.prop(state,state.code),start=()=>E.start(state),date=E.date,esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const val=k=>$('#'+k)?.value.trim()||'',money=v=>'$'+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const titles=['Main Front Desk Menu','Search by reservation number','New reservation','Exchange inbound','Change reservation','Availability search','Room blocking','Room assignments','Arrivals list','In-house guests','Reservation register','Shift log','Account directory','Owner master record','Rental agreements','Shift report','Keyboard help','New career','Reservation detail','Owner name search','Update contact','Account notes','Owner history','Post payment','Rental agreement','Edit reservation','Move room nights','Change room block','Change resort','Company statistics','Cancel reservation','Close company week','Historical reservations','52-week resort calendar','Extend reservationist career','Exchange reports','Fax entry','Resort guide','Reservation history','Deed transfer'];
+const titles=['Main Front Desk Menu','Search by reservation number','New reservation','Exchange inbound','Change reservation','Availability search','Room blocking','Room assignments','Arrivals list','In-house guests','Reservation register','Shift log','Account directory','Owner master record','Rental agreements','Shift report','Keyboard help','New career','Reservation detail','Owner name search','Update contact','Add owner note','Notes history','Post payment','Rental agreement','Edit reservation','Move room nights','Change room block','Change resort','Company statistics','Cancel reservation','Close company week','Historical reservations','52-week resort calendar','Extend reservationist career','Exchange reports','Fax entry','Resort guide','Owner history / Bookings','Deed transfer'];
 const btn=(s,a,cl='link')=>'<button type="button" class="'+cl+'" onclick="'+a+'">'+s+'</button>';
 const inp=(k,v='',n=12,m=n)=>'<input '+(['unit','nights','from','to','owner'].includes(k)?'inputmode="numeric" ':k==='amount'?'inputmode="decimal" ':'')+'autocomplete="off" aria-label="'+esc(k)+'" id="'+esc(k)+'" maxlength="'+m+'" style="width:'+n+'ch" value="'+esc(v)+'">';
 const field=(l,k,v,n,m)=>'<div class="line"><label class="field" for="'+k+'">'+esc(l)+'</label>'+inp(k,v,n,m)+'</div>';
@@ -782,13 +782,13 @@ function render(){
  line('RENTAL',o.successor?'['+rental+']':btn('['+rental+']','go(24,{owner:'+o.id+'})'))+'</div></div>'+
  (t.kind==='Float'?'Room and week identify the deed. Float within '+esc(t.season)+'.<br>':t.kind==='Semi-annual'?'50% assessment every year.<br>':'')+
  d.res.filter(x=>(x.owner===o.id||x.depositor===o.id)&&E.current(x)).map(x=>btn('#'+x.id+' '+esc(x.type)+' '+date(x.start),'go(18,{id:'+x.id+'})')).join(' ')+
- '<p>'+codes(o.successor?'H=Reservations O=History N=Notes':'N=Notes O=History H=Reservations A=Availability P=Payment R=Rental D=Deed')+'</p>';
+ '<p>'+codes(o.successor?'O=Owner&nbsp;history N=Notes':'O=Owner&nbsp;history N=Notes A=Availability P=Payment R=Rental D=Deed')+'</p>';
  prompt='Action / account #';break;
  case 12:case 14:case 19:
  html='Name '+inp('query',ctx.q||'',26,80)+' &nbsp; <button type="submit">Search</button>'+lookupList();prompt='Select account';focus=ctx.q?'#cmd':'#query';break;
  case 15:
  html='<h3>COMPANY '+E.label(state)+' / '+E.WEEKS+'</h3>'+table('Desk|Cases|Conflicts|Status',ready.desks.map(x=>[btn(x.code,"change('"+x.code+"')"),x.done+'/'+x.total,x.conflicts,x.done===x.total&&!x.conflicts?'CLEAR':'OPEN']))+'<b>Current desk transactions</b> '+d.actions+'<br><b>Banked company points</b> '+stat.points+'<br><br>'+d.log.slice(0,8).map(esc).join('<br>')+'<br><br>'+(state.finished?'Career milestone complete. '+btn('View results','go(29)'):ready.ready?'Enter = Review and close the company week.':'Clear all open desk cases and conflicts before closing. Use F3 or select a desk.');break;
- case 16:html='<h3>KEYBOARD WORKFLOW</h3>RG opens the resort guide and rate sheet. FX opens owner reports and inbound faxes. Change RT to EV on the owner report. Next shift, enter EX and transcribe the fax. Option 4 also opens the record by number.<br><br>WK lists Red, White and Blue weeks by resort. Book fixed owners in their deeded unit and week, semi-annual owners in their odd or even year, and float owners once per year in their season.<br><br>Type a menu number then Enter. F3 changes resort (or type its code at the main command). F4 goes back; F12 returns to main. Tab between fields.<br><br>13: enter an owner account number directly or press F2 for a name search. Type surname and Enter, then enter the account number in Select account. N notes, O history, P payment, R rental agreement, F6 contact.<br><br>7: select a reservation number, specify new unit and from/through night numbers. 5 searches a rolling 52-week calendar. 6 adds/releases blocks. 8 arrivals: C check-in, 2 edit, 5 display, M move, X cancel.<br><br>Read the shift log for each desk. Menu 15 closes the company week after ALL active resorts clear their work. New resorts join in weeks 3, 5 and 7. Reservations, blocks, owner records and totals persist. The career can span up to ten years of 52 weeks each. Choose a shorter career when starting a new one, then extend at a milestone if desired. ST opens company stats; AR opens archive; WK opens the 52-week calendar.<br><br>All data and money are fictional. No network or real processing.';break;
+ case 16:html='<h3>KEYBOARD WORKFLOW</h3>RG opens the resort guide and rate sheet. FX opens owner reports and inbound faxes. Change RT to EV on the owner report. Next shift, enter EX and transcribe the fax. Option 4 also opens the record by number.<br><br>WK lists Red, White and Blue weeks by resort. Book fixed owners in their deeded unit and week, semi-annual owners in their odd or even year, and float owners once per year in their season.<br><br>Type a menu number then Enter. F3 changes resort (or type its code at the main command). F4 goes back; F12 returns to main. Tab between fields.<br><br>13: enter an owner account number directly or press F2 for a name search. Type surname and Enter, then enter the account number in Select account. O owner booking history, N notes history, F1 from notes to add a note, P payment, R rental agreement, F6 contact.<br><br>7: select a reservation number, specify new unit and from/through night numbers. 5 searches a rolling 52-week calendar. 6 adds/releases blocks. 8 arrivals: C check-in, 2 edit, 5 display, M move, X cancel.<br><br>Read the shift log for each desk. Menu 15 closes the company week after ALL active resorts clear their work. New resorts join in weeks 3, 5 and 7. Reservations, blocks, owner records and totals persist. The career can span up to ten years of 52 weeks each. Choose a shorter career when starting a new one, then extend at a milestone if desired. ST opens company stats; AR opens archive; WK opens the 52-week calendar.<br><br>All data and money are fictional. No network or real processing.';break;
  case 17:html='<mark>Start a new career?</mark><br>This replaces this browser’s career save. Export a backup in Terminal settings first if needed. The earlier campaign uses separate storage.<div class="line"><label class="field" for="careerYears">Career length</label><select id="careerYears">'+Array.from({length:E.CAREER_YEARS},(_,i)=>'<option value="'+(i+1)+'" '+(i+1===E.CAREER_YEARS?'selected':'')+'>'+(i+1)+' year'+(i?'s':'')+'</option>').join('')+'</select></div><br>Enter = Confirm &nbsp; F12 = Cancel';break;
  case 18:case 26:
  if(!r){html='Reservation not found.';break}
@@ -804,8 +804,18 @@ function render(){
  html=ownerLine+(rows.map(([a,b])=>'<div class="audit">'+esc(a)+'<br>'+esc(b)+'</div>').join('')||'No reservations on this account.');
  }break;
  case 39:if(o)html=ownerLine+esc(E.rights(d,o))+'<br>Transfer closes this file and creates a new owner account. Clear dues and open stays first.'+field('Buyer name','buyer','',25,80)+field('Address','address','',26,120)+field('Phone','phone','',16,25)+field('Escrow paid $','escrow','',10)+field('Type DEED','approve','',4)+'Enter = Post transfer / F4 = Cancel';break;
- case 21:if(o)html=ownerLine+o.notes.map(esc).join('<br>')+(o.successor?'':field('Add note','note','',40,180));break;
- case 22:if(o)html=ownerLine+'<b>HISTORY / '+o.history.length+' ENTRIES</b><br>CALL Call center · RESORT Front desk · ACCT Accounting · SYS Automatic<hr>'+o.history.map(x=>'<div class="audit">'+esc(x)+'</div>').join('');break;
+ case 21:if(o&&!o.successor){
+ html=ownerLine+field('Add note','note','',40,180)+'Enter = Save note &nbsp; F4 = Cancel';
+ focus='#note';
+ }break;
+ case 22:if(o){
+ // Include notes saved before operator stamps were added, without repeating stamped entries.
+ const notes=o.notes.filter(n=>!o.history.includes(n)&&!o.history.includes(n.replace(/^(\S+  [A-Z]{3} (?:CALL|RESORT|ACCT)  |\S+  SYS  )/,'$1Account '+o.id+' / Note / ')));
+ const lines=[...o.history,...notes];
+ html=ownerLine+(o.successor?'FORMER OWNER / READ ONLY':btn('F1 Add note',"terminalKey('F1')"))+
+ '<br>CALL Call center · RESORT Front desk · ACCT Accounting · SYS Automatic<hr>'+
+ (lines.map(x=>'<div class="audit">'+esc(x)+'</div>').join('')||'No notes on file.');
+ }break;
  case 23:if(o)html=ownerLine+'Fees due '+money(o.balance)+field('Payment $','amount',o.balance,10)+'Enter = Post simulated payment';break;
  case 24:if(o)html=ownerLine+field('Rental agreement','agreement',o.agreement==='Active'?'R':'',1)+'R = received / blank = off file<br>Enter = Save';break;
  case 27:{const b=d.blocks.find(b=>b.id===ctx.index);html=b?'Release block on unit '+b.unit+' from '+date(b.start)+'?<br>Enter = Confirm':'Block not found.';break}
@@ -859,7 +869,7 @@ function archivePage(n){ctx.offset=Math.max(0,(ctx.offset||0)+n);render()}
 function gridStep(n){ctx.a=Math.max(start(),Math.min(start()+E.HORIZON-7,(ctx.a??start())+n));render()}
 function action(c,id=ctx.id){
  const d=db(),r=E.byId(d,id);
- if(page===13){const p=(E.ownerBy(d,ctx.owner)?.successor?{N:21,O:22,H:38}:{N:21,O:22,H:38,D:39,A:5,P:23,R:24})[c];return p?go(p,{owner:ctx.owner}):fail('Select a listed owner action')}
+ if(page===13){const p=(E.ownerBy(d,ctx.owner)?.successor?{N:22,O:38,H:38}:{N:22,O:38,H:38,D:39,A:5,P:23,R:24})[c];return p?go(p,{owner:ctx.owner}):fail('Select a listed owner action')}
  if(!r)return fail('Reservation not found.');
  if(c==='5')return go(18,{id});if(r.depositor&&c==='2'&&E.current(r))return go(36,{id});
  if(c==='2'||c==='M'||c==='X')return !E.current(r)||r.in?fail('Reservation is locked or historical.'):go(c==='2'?25:c==='M'?26:30,{id});
@@ -890,7 +900,12 @@ function submit(){
  const result=E.transfer(state,d,o?.id,{name:val('buyer'),escrow:val('escrow'),address:val('address'),phone:val('phone')});
  return commit(result,13,{owner:result.id},'Deed posted. New account '+result.id);
  }
- case 21:if(o?.successor)return back();return commit(E.updateOwner(state,d,o?.id,'note',val('note')),13,{owner:o?.id},'Note added.');
+ case 21:{
+ if(!o||o.successor)return back();
+ const result=E.updateOwner(state,d,o.id,'note',val('note'));
+ if(!result.ok)return fail(result.message);
+ dirty=true;stack.pop();page=22;msg='Note added.';render();return;
+ }
  case 23:if(!/^\d+(\.\d{1,2})?$/.test(val('amount')))return fail('Enter a valid payment amount.');return commit(E.pay(state,d,o?.id,+val('amount')),13,{owner:o?.id},'Payment posted.');
  case 24:{
  const flag=val('agreement').toUpperCase();
@@ -912,6 +927,7 @@ function submit(){
 function terminalKey(key){
  if(!saveEnabled)return false;
  const fn={F3:resort,F4:back,F12:()=>go(0),Escape:back,Enter:submit};
+ if(page===22&&ctx.owner&&!E.ownerBy(db(),ctx.owner)?.successor)fn.F1=()=>{go(21,{owner:ctx.owner});$('#note')?.focus()};
  if(page===13){fn.F2=()=>go(19);if(ctx.owner&&!E.ownerBy(db(),ctx.owner)?.successor)fn.F6=()=>go(20,{owner:ctx.owner})}
  if(fn[key]){fn[key]();return true}
  return false;
@@ -1005,7 +1021,12 @@ if(globalThis.CareerStorage){
  root.onTerminalError=message=>alertText(message,true);
  root.onTerminalRender=()=>{
   lastField=null;
-  for(const k of ['F2','F6'])pad.querySelector('[data-key='+k+']').disabled=page!==13||(k==='F6'&&!ctx.owner);
+  const firstKey=pad.querySelector('[data-key=F2], [data-key=F1]');
+  const editable=ctx.owner&&!E.ownerBy(db(),ctx.owner)?.successor;
+  firstKey.dataset.key=page===22?'F1':'F2';
+  firstKey.innerHTML=page===22?'<b>F1</b><small>Add note</small>':'<b>F2</b><small>Name</small>';
+  firstKey.disabled=page===22?!editable:page!==13;
+  pad.querySelector('[data-key=F6]').disabled=page!==13||!editable;
   pad.querySelector('[data-key=Tab]').disabled=fields().length===0;
   if(rendered&&touchMode()){desk();const message=$('msg')?.textContent;alertText(message)}
   rendered=true;
