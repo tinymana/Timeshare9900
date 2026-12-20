@@ -388,7 +388,7 @@ function exchange(s,d,id,v){
  const code=String(v.code||'').trim().toUpperCase();
  if(r.type==='RT'){
   if(code!=='EV')return bad('Owner exchange reported. Change RT to EV.');
-  r.type='EV';r.owner=null;r.name='Exchange pending';
+  r.type='EV';r.owner=null;r.email='';r.address='';r.confirmation='0';r.name='Exchange pending';
  }else if(r.type==='EV'&&r.fax){
   const f=r.fax;
   if(code!=='EX'||String(v.name).trim().toLowerCase()!==f.name.toLowerCase()||String(v.phone).replace(/\D/g,'')!==f.phone.replace(/\D/g,'')||+v.party!==f.party||String(v.ref).trim().toUpperCase()!==f.ref)return bad('Compare type, confirmation, guest, phone and party with the fax.');
@@ -399,7 +399,12 @@ function exchange(s,d,id,v){
 }
 
 function assessment(d,o){return guide(d).assessment*(deed(d,o).kind==='Semi-annual'?0.5:1)}
+function fillEmails(d){
+ for(const o of d.owners)if(o.email==null)o.email=d.code.toLowerCase()+'.'+o.id+'@example.com';
+}
+function validEmail(email){return !email||(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)&&email.length<=100)}
 function bill(s,d){
+ fillEmails(d);
  const y=year(s);
  for(const o of d.owners){
   if(o.successor||o.billed>=y)continue;
@@ -640,13 +645,14 @@ function pay(s,d,id,amount){
  o.balance=Math.round((o.balance-amount)*100)/100;d.fees+=amount;s.stats.fees+=amount;record(s,d,'Posted $'+amount.toFixed(2)+' to '+id,id);return ok();
 }
 function transfer(s,d,id,v){
+ if(!validEmail(v.email))return bad('Check buyer email.');
  const old=ownerBy(d,id),name=String(v.name||'').trim();
  if(!canUse(s,d)||!old||old.successor||!name||name.length>80)return bad('Check owner status and buyer name.');
  if(d.jobs.some(j=>j.data.owner===old.id&&!jobDone(d,j))||d.res.some(r=>current(r)&&(r.owner===old.id||r.depositor===old.id)))return bad('Finish open cases and resolve active reservations before transfer.');
  if(old.balance)return bad('Post outstanding dues before transfer.');
  if(v.escrow&&!/^\d{1,7}(\.\d{1,2})?$/.test(v.escrow))return bad('Check escrow amount.');
  const t=deed(d,old),next=Math.max(900000,...d.owners.map(o=>o.id))+1;
- const buyer={id:next,name,escrow:v.escrow?Number(v.escrow):null,address:v.address||'',phone:v.phone||'',balance:0,notes:[],history:[],agreement:'Inactive',unit:old.unit,week:old.week,kind:t.kind,season:t.season,parity:t.parity,contract:old.contract,billed:old.billed,previous:old.id,priorIds:[...(old.priorIds||[]),old.id]};
+ const buyer={id:next,name,email:v.email||'',escrow:v.escrow?Number(v.escrow):null,address:v.address||'',phone:v.phone||'',balance:0,notes:[],history:[],agreement:'Inactive',unit:old.unit,week:old.week,kind:t.kind,season:t.season,parity:t.parity,contract:old.contract,billed:old.billed,previous:old.id,priorIds:[...(old.priorIds||[]),old.id]};
  old.successor=next;d.owners.push(buyer);
  record(s,d,'Deed #'+old.id+' to #'+next+' / '+name,old.id);
  buyer.history.push(entry(s,'New deed from #'+old.id+' / '+old.name));
@@ -656,7 +662,16 @@ function updateOwner(s,d,id,kind,v){
  const o=ownerBy(d,id);if(!canUse(s,d)||!o||o.successor)return bad('Owner record unavailable.');
  if(kind==='note'&&String(v).trim()){o.notes.unshift(entry(s,String(v).trim()))}
  else if(kind==='agreement'&&['Active','Inactive'].includes(v)){o.agreement=v}
- else if(kind==='contact'&&String(v.name||'').trim()){Object.assign(o,{name:v.name,address:v.address,phone:v.phone});d.res.filter(r=>current(r)&&r.owner===o.id).forEach(r=>{if(r.stay!=='RV'&&!r.checkedOut)r.name=o.name})}
+ else if(kind==='contact'&&String(v.name||'').trim()){if(!validEmail(v.email))return bad('Check owner email.');
+ const previousEmail=o.email;
+ Object.assign(o,{name:v.name,address:v.address,phone:v.phone,email:v.email??o.email});
+ for(const resort of Object.values(s.db))for(const r of resort.res){
+  if(!current(r)||r.checkedOut||r.depositor||r.stay==='RV')continue;
+  if((resort===d&&r.owner===o.id)||(r.home===d.code&&r.member===o.id)){
+   if(!r.email||r.email===previousEmail)r.email=o.email;
+  }
+ }
+ d.res.filter(r=>current(r)&&r.owner===o.id).forEach(r=>{if(r.stay!=='RV'&&!r.checkedOut)r.name=o.name})}
  else return bad('Check account fields.');
  record(s,d,'Account '+id+' / '+(kind==='note'?'Note / '+String(v).trim():kind==='agreement'?'Rental agreement '+v:'Contact updated'),id);return ok();
 }
@@ -701,7 +716,7 @@ function annualStats(s){
  return Object.values(totals);
 }
 function snapshot(s){return JSON.stringify(s)}
-function load(raw){try{const s=JSON.parse(raw);if(s.version!==VERSION||!Number.isInteger(s.week)||s.week<1||!Number.isInteger(s.careerYears)||s.careerYears<1||s.careerYears>CAREER_YEARS||s.week>careerLimit(s)||!s.db||!s.stats||!s.history||!s.db[s.code])return null;for(const p of active(s)){const d=s.db[p.code];if(!d||!Array.isArray(d.res)||!Array.isArray(d.units)||!Array.isArray(d.owners)||!Array.isArray(d.blocks)||!Array.isArray(d.jobs)||!Array.isArray(d.weeks))return null;archive(d)}return s}catch{return null}}
+function load(raw){try{const s=JSON.parse(raw);if(s.version!==VERSION||!Number.isInteger(s.week)||s.week<1||!Number.isInteger(s.careerYears)||s.careerYears<1||s.careerYears>CAREER_YEARS||s.week>careerLimit(s)||!s.db||!s.stats||!s.history||!s.db[s.code])return null;for(const p of active(s)){const d=s.db[p.code];if(!d||!Array.isArray(d.res)||!Array.isArray(d.units)||!Array.isArray(d.owners)||!Array.isArray(d.blocks)||!Array.isArray(d.jobs)||!Array.isArray(d.weeks))return null;archive(d);fillEmails(d)}return s}catch{return null}}
 return {paymentSummary,operator,nightly,cardOptions,revise,transfer,signOn,assessment,bill,guide,codes,rate,rights,deed,color,eligible,exchange,intervalWeek,VERSION,WEEKS,CAREER_YEARS,HORIZON,MAX_STAY,RESORTS,date,start,year,weekOfYear,careerLimit,label,rank,scheduleFor,annualStats,extendCareer,active,prop,byId,ownerBy,current,free,status,full,newGame,jobDone,jobMemo,move,saveReservation,addBlock,release,checkin,cancel,pay,updateOwner,readiness,closeWeek,snapshot,load};
 });
 
@@ -860,7 +875,7 @@ function render(){
  const escrow=o.escrow??(o.previous&&o.id!==7102?null:350+o.id%19*25);
  html=(o.successor?'<mark>FORMER OWNER / READ ONLY</mark> ':'')+links+
  '<div class="master"><div><strong>OWNER FILE</strong>'+line('ACCT',o.id)+
- '<p>'+esc(o.name)+'<br>'+esc(o.address)+'<br>'+esc(o.phone)+'</p>'+
+ '<p>'+esc(o.name)+'<br>'+esc(o.address)+'<br>'+esc(o.phone)+'<br>'+esc(o.email||'—')+'</p>'+
  line('BALANCE',money(o.balance))+(o.successor?'CLOSED':o.balance?'<mark>DUE</mark>':'CURRENT')+
  line('ESCROW PAID',escrow===null?'—':money(escrow))+'</div>'+
  '<div><strong>DEED / '+d.code+'</strong>'+line('ROOM',o.unit)+line('WEEK',String(o.week).padStart(2,'0'))+
@@ -892,14 +907,14 @@ function render(){
  if(r.depositor)html+='Agency '+esc(r.agency)+' / owner '+r.depositor+(r.ref?'<br>Confirmation '+esc(r.ref)+' / '+esc(r.phone)+' / party '+r.party:'')+'<br>';
  if(page===26){html+=field('New unit','unit','',3)+field('From night','from',1,2)+field('Through night','to',r.rooms.length,2)+'Enter = Move nights'}
  else if(E.current(r)){html+=codes('2=Edit C=Check-in M=Move X=Cancel');prompt='Action'}else html+='Historical record — read only.';break;
- case 20:if(o)html=field('Name','name',o.name,26,80)+field('Address','address',o.address,35,120)+field('Phone','phone',o.phone,18,25);break;
+ case 20:if(o)html=field('Name','name',o.name,26,80)+field('Address','address',o.address,35,120)+field('Phone','phone',o.phone,18,25)+field('Email','ownerEmail',o.email||'',32,100);break;
  case 38:if(o){
  const rows=ownerBookings(d,o);
  if(rows.length)prompt='Reservation #';
  html=ownerLine+(rows.length?'Enter a reservation number or select a stay.'+
  rows.map(item=>btn('#'+esc(item.id)+'  '+esc(item.dates)+'  '+esc(item.type)+'<br>'+esc(item.summary),'openOwnerBooking('+Number(item.id)+')','audit stay')).join(''):'No reservations on this account.');
  }break;
- case 39:if(o)html=ownerLine+esc(E.rights(d,o))+'<br>Transfer closes this file and creates a new owner account. Clear dues and open stays first.'+field('Buyer name','buyer','',25,80)+field('Address','address','',26,120)+field('Phone','phone','',16,25)+field('Escrow paid $','escrow','',10)+field('Type DEED','approve','',4)+'Enter = Post transfer / F4 = Cancel';break;
+ case 39:if(o)html=ownerLine+esc(E.rights(d,o))+'<br>Transfer closes this file and creates a new owner account. Clear dues and open stays first.'+field('Buyer name','buyer','',25,80)+field('Address','address','',26,120)+field('Phone','phone','',16,25)+field('Email','ownerEmail','',32,100)+field('Escrow paid $','escrow','',10)+field('Type DEED','approve','',4)+'Enter = Post transfer / F4 = Cancel';break;
  case 21:if(o&&!o.successor){
  html=ownerLine+field('Add note','note','',40,180)+'Enter = Save note &nbsp; F4 = Cancel';
  focus='#note';
@@ -959,6 +974,7 @@ function render(){
  $('form').onsubmit=e=>{e.preventDefault();submit()};let el=$(focus||'#cmd')||$('form input,form select');if(el&&innerWidth>650){el.focus({preventScroll:true});el.select?.()}
  if(ctx.draft)for(const [k,v] of Object.entries(ctx.draft)){const input=$('#'+k);if(input)input.value=v}
  if([2,3,25].includes(page)&&$('#rateCode'))bind36();
+ if($('#ownerEmail'))$('#ownerEmail').inputMode='email';
  if($('#payTotals')&&$('#depPaid'))bindPayment37(d,r);
  globalThis.onTerminalRender?.();
 }
@@ -1021,10 +1037,10 @@ function submit(){
  case 17:state=E.newGame(9900,+val('careerYears')||E.CAREER_YEARS);dirty=true;return go(0);
  case 38:return openOwnerBooking(c);
  case 18:if(ctx.paper||!r||!E.current(r)||r.checkedOut||state.finished)return back();return reservationOption(c);
- case 20:return commit(E.updateOwner(state,d,o?.id,'contact',{name:val('name'),address:val('address'),phone:val('phone')}),13,{owner:o?.id},'Contact updated.');
+ case 20:return commit(E.updateOwner(state,d,o?.id,'contact',{name:val('name'),address:val('address'),phone:val('phone'),email:val('ownerEmail')}),13,{owner:o?.id},'Contact updated.');
  case 39:{
  if(val('approve').toUpperCase()!=='DEED')return fail('Type DEED to confirm.');
- const result=E.transfer(state,d,o?.id,{name:val('buyer'),escrow:val('escrow'),address:val('address'),phone:val('phone')});
+ const result=E.transfer(state,d,o?.id,{name:val('buyer'),escrow:val('escrow'),address:val('address'),phone:val('phone'),email:val('ownerEmail')});
  return commit(result,13,{owner:result.id},'Deed posted. New account '+result.id);
  }
  case 21:{
@@ -1124,10 +1140,23 @@ function sync36(source){
  if($('#payTotals'))$('#payTotals').innerHTML=totals37(d,r,true);
  const a=findDate(val('arrival')),n=+val('nights');
  $('#endDate').textContent=a>=0&&Number.isInteger(n)&&n>0?date(a+n):'--/--/--';
- if(source==='owner'||source==='home'){
-  const home=state.db[val('home').toUpperCase()],member=home&&E.ownerBy(home,+val('owner'));
-  if(member&&['RT','BT','VT'].includes(c)){set('guest',member.name);set('resaddr',member.address);set('resphone',member.phone)}
+ if(['owner','home','rateCode','type','refer'].includes(source)){
+  const home=c==='VT'?state.db[val('home').toUpperCase()]:d;
+  const member=home?.owners&&E.ownerBy(home,+val('owner'));
+  const email=$('#resEmail');
+  const use=member&&!member.successor&&['RT','BT','VT'].includes(c);
+  if(!email.value||email.value===email.lastAuto){
+   email.value=use?member.email||'':'';
+   email.lastAuto=email.value;
+  }
+  if(use&&(!r||source==='owner'||source==='home')){set('guest',member.name);set('resaddr',member.address);set('resphone',member.phone)}
  }
+}
+function stayEmail(d,r){
+ if(!r)return '';
+ if(r.email||r.depositor||r.stay==='RV'||r.checkedOut||!E.current(r))return r.email||'';
+ const home=r.member?state.db[r.home]:d;
+ return home?E.ownerBy(home,r.member||r.owner)?.email||'':'';
 }
 function bind36(){
  for(const k of ['arrival','nights','price','rateCode','refer','type','owner','home']){
@@ -1136,6 +1165,8 @@ function bind36(){
  for(const k of ['refer','price','arrival','nights','rateCode','home']){
   const input=$('#'+k);input.onfocus=()=>input.select();
  }
+ const email=$('#resEmail'),r=E.byId(db(),ctx.id);
+ if(r&&email.value===stayEmail(db(),{...r,email:''}))email.lastAuto=email.value;
  sync36('dates');
 }
 function save36(d,r,a,n,u){
@@ -1162,8 +1193,8 @@ function detail36(d,r,part=0){
  [['INIT',r.initials||'SYS'],['REFER',ref],['PRICE / NT',money(rate)],['START',date(r.start)],['NTS',r.rooms.length],['END',date(r.start+r.rooms.length)],['CODE',code]].map(([k,v])=>cell36(k,esc(v))).join('')+'</div>'+
  esc(referralWords[ref]||ref)+' / '+money(rate*r.rooms.length)+(r.member?' / '+esc(r.home)+' #'+r.member:'')+(r.owner||r.depositor?' / Owner '+(r.owner||r.depositor):'')+
  (r.agency?'<br>'+esc(r.agency)+' '+esc(r.ref||'')+(r.party?' / Party '+r.party:''):''));
- const guest=section36('02  NAME / ADDRESS',part===2?field('Guest name','guest',r.name,26,80)+field('Address','resaddr',r.address??owner?.address??'',30,120)+field('Phone','resphone',r.phone??owner?.phone??'',16,25)+field('Email','editEmail',r.email||'',30,100):
- '<b>'+esc(r.name)+'</b><br>'+esc(r.address??owner?.address??'—')+' &nbsp; '+esc(r.phone??owner?.phone??'')+(r.email?'<br>'+esc(r.email):''));
+ const guest=section36('02  NAME / ADDRESS',part===2?field('Guest name','guest',r.name,26,80)+field('Address','resaddr',r.address??owner?.address??'',30,120)+field('Phone','resphone',r.phone??owner?.phone??'',16,25)+field('Email','editEmail',stayEmail(d,r),30,100):
+ '<b>'+esc(r.name)+'</b><br>'+esc(r.address??owner?.address??'—')+' &nbsp; '+esc(r.phone??owner?.phone??'')+(stayEmail(d,r)?'<br>'+esc(stayEmail(d,r)):''));
  const guarantee=section36('03  PAYMENT / BLOCK',payment37(d,r,part===3)+'Test card &nbsp; '+(part===3?sel('card',E.cardOptions,r.card||'NONE'):esc(r.card||'NONE'))+'<br>Room block &nbsp; '+r.rooms.map((u,k)=>date(r.start+k).slice(0,5)+' '+u).join(' · ')+'<br><b>RES # '+r.id+'</b>');
  const notes=(r.notes||[]).map(x=>'<div class="audit">'+esc(x)+'</div>').join('');
  if(part)return top+guest+(part===3||part===6||part===7?guarantee:'')+(part===4?field('One line','resnote','',36,80):'')+notes+'<br>Enter = '+(part===6?'Check-in':part===7?'Check-out':'Save')+' / F4 = Back';
@@ -1201,8 +1232,8 @@ function totals37(d,r,editing){
 function payment37(d,r,edit){
  const code=r?.confirmation||'0';
  return '<div id="payTotals">'+(edit?'':totals37(d,r,false))+'</div>'+
- (edit?field('Deposit paid $','depPaid',(r?.depositPaid||0).toFixed(2),8)+field('Cancel terms','cancelNote',r?.cancelNote||'',32,100)+field('Email','resEmail',r?.email||'',30,100)+field('Confirmation','confirmCode',code,1)+'0 None &nbsp; 1 Mail &nbsp; 2 Email<br><small>Fictional addresses only. Delivery simulated.</small><br>':
- 'Cancel terms &nbsp; '+esc(r.cancelNote||'—')+'<br>Email &nbsp; '+esc(r.email||'—')+'<br>Confirmation &nbsp; '+esc(code)+' '+esc(['None','Mail','Email'][code])+'<br>')+
+ (edit?field('Deposit paid $','depPaid',(r?.depositPaid||0).toFixed(2),8)+field('Cancel terms','cancelNote',r?.cancelNote||'',32,100)+field('Email','resEmail',stayEmail(d,r),30,100)+field('Confirmation','confirmCode',code,1)+'0 None &nbsp; 1 Mail &nbsp; 2 Email<br><small>Fictional addresses only. Delivery simulated.</small><br>':
+ 'Cancel terms &nbsp; '+esc(r.cancelNote||'—')+'<br>Email &nbsp; '+esc(stayEmail(d,r)||'—')+'<br>Confirmation &nbsp; '+esc(code)+' '+esc(['None','Mail','Email'][code])+'<br>')+
  (r?.confirmations||[]).map(x=>'<div class="audit">'+esc(x)+'</div>').join('');
 }
 function readPayment37(){return {depositPaid:val('depPaid'),cancelNote:val('cancelNote'),email:val('resEmail'),confirmation:val('confirmCode')}}
