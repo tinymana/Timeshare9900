@@ -1,6 +1,8 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Timeshare 9900</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Timeshare 9900 — Reservationist Career</title>
+<meta name="theme-color" content="#000000">
+
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0e1625;color:#edf6fe;font:16px 'Courier New',monospace}main{width:min(1370px,95%);margin:3vh auto}header{position:relative;height:clamp(140px,19vh,210px);overflow:hidden;border:2px solid #40516a;border-radius:10px 10px 0 0;background:#28274c}canvas{width:100%;height:100%;image-rendering:pixelated}nav{position:absolute;right:14px;top:13px;display:flex;gap:8px}button,input,select{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0}nav button,.next{background:#11192fee;border:1px solid #8289a7;padding:7px 11px;border-radius:4px;font:bold 14px monospace}button:hover,button:focus-visible{background:#355276;color:white}section{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;margin-top:20px}article{background:#202e40;padding:10px;border:1px solid #45546a;border-radius:9px;box-shadow:0 5px #070d17;min-width:0;container-type:inline-size}
 #crt{background:radial-gradient(ellipse at center,#082124,#031316);border:3px solid #080e19;border-radius:6px;display:flex;flex-direction:column;min-height:100%;padding:1.2em 1.45em;line-height:1.49;font-size:1.94cqw;color:#75ff9c;text-shadow:0 0 6px #43ff9644;position:relative}
@@ -10,10 +12,609 @@ input,select{outline:none;border-bottom:1px solid #5ab68c;color:#83ffa8;border-r
 aside{background:repeating-linear-gradient(transparent 0 26px,#72869c24 26px 27px),#fff2d1;color:#202c40;border-radius:5px;box-shadow:0 4px #c6b998,0 8px #070e1a;padding:26px 19px 18px;position:relative;display:flex;flex-direction:column}aside:before{content:'';position:absolute;left:6%;right:6%;top:-6px;height:16px;background:repeating-linear-gradient(90deg,#182435 0 2px,#8793a1 2px 5px,#253448 5px 7px,transparent 7px 21px)}aside h2{font:bold 23px 'Courier New';color:#202c40}small{font:bold 13px monospace;letter-spacing:.04em}.stamp{color:#ac472e;transform:rotate(-5deg);border:2px solid;padding:3px 5px}.progress{display:flex;gap:5px;margin:12px 0}.progress i{height:6px;flex:1;background:#cfc6ac}.progress i.yes{background:#24745f}.job{width:100%;text-align:left;font:bold 16px/1.3 'Courier New';padding:11px 3px;display:flex;gap:10px;border-bottom:1px dashed #9f9581}.job:before{content:'';border:2px solid;width:14px;height:14px;flex:none;text-align:center;line-height:14px}.done:before{content:'✓'}.done{color:#317259;text-decoration:line-through}.job:hover,.job:focus-visible{color:#17253b;background:#ffe395}.memo{font:16px/1.42 Arial;margin:15px 0;color:#354363}.memo small{color:#a3442c;display:block;margin-bottom:5px}.next{margin-top:auto;padding:12px;background:#25364d;color:white}.next:hover{background:#395476}.bottom{margin:18px 0;color:#a4b7cf;font-size:14px}.bottom button{padding:5px}.lamp{color:#75ffa6}
 @media(max-width:1040px){section{grid-template-columns:1fr}aside{margin-top:8px}main{max-width:880px}}
 @media(max-width:650px){main{margin:8px auto;width:98%}header{height:120px}nav{top:5px;right:5px}nav button{font-size:12px;padding:4px}section{margin-top:9px}article{padding:4px}#crt{font-size:clamp(14px,3.65cqw,17px);padding:10px}.menu{grid-template-columns:1fr;gap:10px}aside{order:2}.menu button{line-height:2}.bar{flex-wrap:wrap}.bar h2{order:3;width:100%}.wide{overflow:auto}table{min-width:63ch}footer{justify-content:start;gap:12px}#cmd{width:8ch}.bottom{font-size:12px}.field{width:15ch}.line input{max-width:52%}}
+.wide{overflow:auto}article{container-type:inline-size}#crt{min-height:500px}.summary{font-size:.9em;margin-bottom:1em}.deskstatus{font-size:13px;line-height:1.4;border-top:1px dashed #9f9581;padding:10px 0}.deskstatus button{color:#23354c;text-decoration:underline}.deskstatus button:hover{color:white}.deskstatus .active{font-weight:bold}.meta{color:#a7cabb;font-size:.92em}.line{overflow-wrap:anywhere}.memo{overflow-wrap:anywhere}.job{align-items:start}.job.done:before{content:"✓"}.next{width:100%}.note{margin:10px 0}.cash{color:#ffdc79}.menu button{white-space:normal}.wide table{min-width:58ch}footer button{font-size:.95em}#cmd{min-width:9ch}nav{flex-wrap:wrap;justify-content:flex-end}aside .next{margin-top:10px}.bottom button{border:1px solid #45546a;border-radius:4px}button:disabled{opacity:.45;cursor:not-allowed} @media(max-width:650px){#crt{min-height:390px}.wide table{min-width:62ch}.menu{gap:7px}header nav button{background:#11192f}}</style>
+<style>:root{--term-bg:#000000;--term-fg:#55ff73;--term-font:"Courier New",monospace;--term-size:16px;--term-glow:0;--term-scan:.16;--keyboard-inset:0px;--safe-bottom:env(safe-area-inset-bottom,0px)}
+html{color-scheme:dark}
+#crt{background:var(--term-bg);color:var(--term-fg);font:var(--term-size)/1.48 var(--term-font);text-shadow:0 0 calc(var(--term-glow)*7px) var(--term-fg);padding:clamp(10px,2.4vw,25px);overflow:hidden;border-color:#252a2a}
+#crt:after{background:repeating-linear-gradient(transparent 0 2px,#000 2px 3px);opacity:var(--term-scan)}
+#crt *,#crt .meta,#crt .bar,#crt footer,#crt label,#crt h2,#crt h3,#crt b,#crt strong,#crt th,#crt .num,#crt button,#crt input,#crt select{color:var(--term-fg);font-family:var(--term-font)}
+#crt h2{font-size:1.13em}#crt .bar,#crt footer{border-color:var(--term-fg)}
+#crt button,#crt input,#crt select{font-size:inherit}
+#crt input,#crt select{border-color:var(--term-fg);background:var(--term-bg);caret-color:var(--term-fg);min-height:30px;outline-offset:3px}
+#crt input:focus,#crt select:focus{outline:1px solid var(--term-fg);background:var(--term-bg)}
+#crt input:focus-visible,#crt select:focus-visible,#crt button:focus-visible{outline:2px solid var(--term-fg);outline-offset:2px}
+#crt option{background:var(--term-bg);color:var(--term-fg)}
+#crt .menu button:hover,#crt .menu button:focus-visible,#crt button:hover,#crt .link:hover,#crt footer button:hover,#crt mark{background:var(--term-fg);color:var(--term-bg);text-shadow:none}
+#crt .menu button:hover span,#crt .menu button:focus-visible span{color:var(--term-bg)}
+#crt tr:hover td{background:transparent}
+#crt #cmd:focus:placeholder-shown{background:linear-gradient(90deg,var(--term-fg) 1ch,var(--term-bg) 1ch);caret-color:transparent}
+html[data-cursor="underline"] #crt #cmd:focus:placeholder-shown{background:linear-gradient(var(--term-bg),var(--term-bg)) padding-box;caret-color:var(--term-fg);box-shadow:inset 0 -3px var(--term-fg)}
+#crt h3{margin-top:.25em}#crt .wide{max-width:100%;overflow:auto;-webkit-overflow-scrolling:touch;scrollbar-color:var(--term-fg) var(--term-bg)}
+#crt .wide table{font-size:.96em;min-width:max(100%,46ch)}
+#crt td,#crt th{padding:.4em .7em .4em 0;white-space:nowrap}
+#crt .field{width:min(20ch,46%)}#crt .line input{max-width:53%}
+#crt .menu button{min-height:36px}
+#crt #msg{overflow-wrap:anywhere}
+#crt footer{margin-top:.7em;padding:.8em 0;justify-content:start;gap:12px}
+#crt footer button{min-height:36px}
+.touch-pad{display:none}
+#terminal-settings{width:min(470px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;margin:auto;border:1px solid #4e5b61;border-radius:14px;padding:18px;background:#171d21;color:#edf3f5;font:16px/1.45 system-ui,sans-serif;box-shadow:0 24px 90px #0009}
+#terminal-settings::backdrop{background:#000a}
+#terminal-settings h2{font:700 19px system-ui,sans-serif;text-align:left;color:#f2f6f6;letter-spacing:0}
+.prefs-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+#terminal-settings button,#terminal-settings input,#terminal-settings select{font:inherit;min-height:44px;padding:8px;border:1px solid #5b656e;border-radius:7px;background:#20292e;color:#f5f7f7}
+#terminal-settings label{color:#d8e2e4}
+#terminal-settings button{cursor:pointer}
+#prefs-close{background:#d6f8dd!important;color:#102719!important;border-color:#d6f8dd!important;font-weight:650!important;padding:7px 18px!important}
+#terminal-sample{background:var(--term-bg);color:var(--term-fg);font:var(--term-size)/1.4 var(--term-font);text-shadow:0 0 calc(var(--term-glow)*7px) var(--term-fg);border:1px solid #667278;border-radius:8px;padding:14px;display:grid;gap:9px;margin-bottom:16px;overflow-wrap:anywhere;position:relative}
+#terminal-sample strong{color:inherit}#terminal-sample i{display:inline-block;width:1ch;height:1em;vertical-align:middle;background:var(--term-fg)}
+html[data-cursor="underline"] #terminal-sample i{height:3px;vertical-align:baseline}
+#terminal-sample:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,#000 2px 3px);opacity:var(--term-scan)}
+.prefs-grid{display:grid;grid-template-columns:minmax(105px,1fr) minmax(0,1.3fr);gap:8px 10px;align-items:center}
+.color-controls{display:flex;gap:6px;min-width:0;align-items:center}
+#terminal-settings input[type=color]{padding:4px;width:48px;flex:0 0 48px;cursor:pointer}
+#terminal-settings input[type=text]{min-width:0;width:100%;font-family:monospace;text-transform:uppercase}
+#terminal-settings input[type=checkbox]{width:25px;min-height:25px;accent-color:#65df81;justify-self:start}
+#terminal-settings input[type=range]{width:100%;min-width:0;accent-color:#65df81;padding:0}
+#terminal-settings select{width:100%}
+#contrast-status{font-size:14px;color:#bcc9cd;margin:13px 0;min-height:20px}
+#contrast-status.warning{color:#ffbf80}
+#prefs-reset{width:100%;margin-bottom:9px}
+.prefs-note{font-size:13px;color:#b2c0c6;text-align:center}
+@media(max-width:900px),(pointer:coarse){
+ main{width:100%;max-width:820px;margin:0 auto;padding:8px 8px calc(126px + var(--safe-bottom));}
+ header{height:138px;border-radius:8px;display:flex;flex-direction:column;background:#181d2e}
+ header canvas{height:95px;min-height:0;flex:1}
+ header nav{position:static;flex:0 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;background:#121926}
+ header nav button{min-height:40px;border:1px solid #454e61;font:600 12px/1.25 system-ui,sans-serif;padding:5px 2px;border-radius:5px;background:#233047;color:#edf4fb;white-space:normal}
+ section{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:9px}
+ article{min-width:0;padding:3px;box-shadow:none;border-radius:5px}
+ #crt{min-height:360px;padding:12px 10px;line-height:1.5;scroll-margin-top:8px}
+ #crt .bar{align-items:start;flex-wrap:wrap;gap:.25em;padding-bottom:.65em;margin-bottom:.75em}
+ #crt .bar h2{order:3;flex:0 0 100%;text-align:left;border-top:1px dashed var(--term-fg);padding-top:.6em}
+ #crt .menu{grid-template-columns:1fr;gap:.75em;margin:0 0 .8em}
+ #crt .menu button{min-height:44px;line-height:1.35;padding:8px 0;border-bottom:1px dotted color-mix(in srgb,var(--term-fg) 20%,transparent)}
+ #crt .menu h3{margin-bottom:0;font-size:.94em}
+ #crt .line{margin:.5em 0}
+ #crt .line input,#crt .line select,#crt input,#crt select{font-size:max(16px,var(--term-size));min-height:44px}
+ #crt input.opt{width:3ch!important;text-align:center}
+ #crt .link{min-height:30px}
+ #crt footer{display:none}
+ #crt .wide table{min-width:max(100%,48ch)}
+ #crt #cmd{min-width:10ch;max-width:100%;margin-top:.25em}
+ #crt .line:has(#cmd){display:flex;flex-wrap:wrap;align-items:center;gap:.3em}
+ #crt .line:has(#cmd) label{max-width:100%}
+ aside{order:2;margin-top:0;padding:18px 17px;scroll-margin-top:8px;min-width:0}
+ aside .job,aside .next,aside .deskstatus button{min-height:44px}
+ .bottom{font-size:12px;gap:12px;margin:16px 0}
+ .bottom button{min-height:44px}
+ .touch-pad{display:block;position:fixed;z-index:30;left:0;right:0;bottom:var(--keyboard-inset);background:#0e1519f9;border-top:1px solid #3b494e;padding:7px max(8px,env(safe-area-inset-left)) calc(7px + var(--safe-bottom)) max(8px,env(safe-area-inset-right));box-shadow:0 -6px 24px #0007;touch-action:manipulation}
+ .touch-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;max-width:820px;margin:0 auto}
+ .touch-keys button{min-height:44px;min-width:0;border:1px solid #46575c;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#243036;color:#f1f6f5;font:600 15px/1 system-ui,sans-serif}
+ .touch-keys button b{color:inherit;font:700 15px/1.15 ui-monospace,monospace}
+ .touch-keys small{color:#bdccc9;font:400 10px/1.15 system-ui,sans-serif;letter-spacing:0}
+ .touch-keys .enter-key{background:#b9edc8;color:#102b19;border-color:#b9edc8}
+ .touch-keys .enter-key small{color:#204930}
+ .touch-keys button:disabled{opacity:.4}
+ .touch-keys button:active{filter:brightness(1.3)}
+ html[data-keyboard="open"]{--safe-bottom:0px}
+ html[data-keyboard="open"] .touch-pad{padding-top:4px;padding-bottom:4px}
+ html[data-keyboard="open"] .touch-keys button{min-height:40px}
+}
+@media(min-width:651px) and (max-width:900px){#crt .menu{grid-template-columns:1fr 1fr}}
+#terminal-toast{display:none}
+@media(max-width:900px),(pointer:coarse){
+ #terminal-toast:not([hidden]){display:block;position:fixed;z-index:31;left:10px;right:10px;bottom:calc(119px + var(--safe-bottom) + var(--keyboard-inset));max-width:800px;margin:auto;background:#173322;color:#e4fae9;padding:11px 13px;border:1px solid #4f9966;border-radius:7px;font:15px/1.4 system-ui,sans-serif;box-shadow:0 3px 16px #0006;pointer-events:none}
+ #terminal-toast.error:not([hidden]){background:#4b2822;color:#fff3e9;border-color:#c48162}
+}
+
+ .touch-pad{position:fixed;z-index:30;left:0;right:0;bottom:var(--keyboard-inset);background:#0e1519f9;border-top:1px solid #3b494e;padding:7px max(8px,env(safe-area-inset-left)) calc(7px + var(--safe-bottom)) max(8px,env(safe-area-inset-right));box-shadow:0 -6px 24px #0007;touch-action:manipulation}
+ .touch-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;max-width:820px;margin:0 auto}
+ .touch-keys button{min-height:44px;min-width:0;border:1px solid #46575c;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#243036;color:#f1f6f5;font:600 15px/1 system-ui,sans-serif}
+ .touch-keys button b{color:inherit;font:700 15px/1.15 ui-monospace,monospace}
+ .touch-keys small{color:#bdccc9;font:400 10px/1.15 system-ui,sans-serif;letter-spacing:0}
+ .touch-keys .enter-key{background:#b9edc8;color:#102b19;border-color:#b9edc8}
+ .touch-keys .enter-key small{color:#204930}
+ .touch-keys button:disabled{opacity:.4}
+ .touch-keys button:active{filter:brightness(1.3)}
+html[data-touchkeys="always"] .touch-pad{display:block}
+html[data-touchkeys="always"] main{padding-bottom:126px}
+html[data-touchkeys="always"] #crt footer{display:none}
+.backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 7px}
+#terminal-settings [hidden]{display:none!important}
+#career-loading{display:none}
+html[data-career-loading] #career-loading{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#000e;color:#55ff73;font:16px/1.5 monospace}
+#crt .faxpaper{border:1px dashed currentColor;padding:12px;margin-bottom:16px;overflow-wrap:anywhere;line-height:1.65}
+#crt .faxpaper hr{border:0;border-top:1px dashed currentColor}
+.operator{display:flex;justify-content:space-between;align-items:center;font:14px var(--term-font);padding:4px 10px;background:var(--term-bg);color:var(--term-fg)}
+#signon{font:16px/1.45 var(--term-font);color:var(--term-fg);background:var(--term-bg);border:1px solid currentColor;width:min(400px,92vw);padding:clamp(14px,4vw,26px);box-sizing:border-box}
+#signon::backdrop{background:#000b}
+#staffForm{display:block}
+#staffForm strong{display:block;padding:6px;background:var(--term-fg);color:var(--term-bg)}
+#staffForm label{display:flex;align-items:center;justify-content:space-between;margin:8px 0}
+#staffForm :is(input,select,button),.operator button{font:inherit;color:inherit;background:inherit;border:1px solid currentColor;padding:6px}
+#staffForm :is(input,select,button){height:44px;width:60%}
+#staffForm input{letter-spacing:.4em;text-transform:uppercase}
+#staffForm button{width:100%}
+#staffForm :focus,#staffForm button:hover{outline:2px solid currentColor;outline-offset:2px}
+#crt .former{opacity:.62}
+.audit{white-space:pre-wrap;overflow-wrap:anywhere;padding:5px 0;border-bottom:1px dotted currentColor}
+.master{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin:.7em 0;border-block:1px solid currentColor;padding:.6em 0}
+.master>div{min-width:0;overflow-wrap:anywhere}
+.master>div+div{border-left:1px dashed currentColor;padding-left:1em}
+.master strong{display:block;border-bottom:1px dotted currentColor;margin-bottom:.45em}
+.master>div>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 .5ch}
+.master p{margin:.45em 0}
+@media(max-width:540px){.master{font-size:.9em;gap:.55em}.master>div+div{padding-left:.55em}.master>div>div{margin-bottom:.35em}}
 </style>
-<main><header><canvas aria-label="Timeshare 9900 — sunset over the resort"></canvas><nav><button id="sound">♪ Sound off</button><button onclick="go(16)">? Help</button></nav></header>
-<section><article><div id="crt"></div></article><aside></aside></section>
-<div class="row bottom"><span><span class="lamp">●</span> <span id="saved">Online</span></span><button onclick="go(17)">Restart shift</button></div></main>
+<main><header><canvas aria-label="Timeshare 9900 — sunset over the resort"></canvas><nav><button id="sound">♪ Sound off</button><button type="button" id="prefs-open">Terminal settings</button><button onclick="go(29)">Company</button><button onclick="go(16)">? Help</button></nav></header>
+<div class="operator"><span id="clerk">SYS 9900</span><button id="switcher">Switch operator</button></div><section><article><div id="crt"></div></article><aside></aside></section>
+<div class="row bottom"><span><span class="lamp">●</span> <span id="saved">Online</span></span><button onclick="go(17)">New career</button></div></main>
+<div class="touch-pad" id="touch-pad" role="group" aria-label="Terminal function keys"><div class="touch-keys"><button type="button" data-key="F2"><b>F2</b><small>Name</small></button><button type="button" data-key="F3"><b>F3</b><small>Resort</small></button><button type="button" data-key="F4"><b>F4</b><small>Back</small></button><button type="button" data-key="F6"><b>F6</b><small>Contact</small></button><button type="button" data-key="F12"><b>F12</b><small>Main</small></button><button type="button" data-key="Tab"><b>Tab</b><small>Next field</small></button><button type="button" data-key="Cases"><b>Cases</b><small>Shift log</small></button><button type="button" data-key="Enter" class="enter-key"><b>Enter</b><small>Submit</small></button></div></div>
+<dialog id="terminal-settings" aria-labelledby="preferences-title"><div class="prefs-heading"><h2 id="preferences-title">Terminal settings</h2><button type="button" id="prefs-close" aria-label="Close terminal settings">Done</button></div><div id="terminal-sample" aria-live="polite"><span>SYS 9900 &nbsp; RESORT: PAL</span><strong>MAIN FRONT DESK MENU</strong><span>Selection or command ===&gt; <i></i></span></div><div class="prefs-grid"><label for="term-preset">Color preset</label><select id="term-preset"><option value="custom">Custom</option><option value="green">Original green</option><option value="amber">Amber phosphor</option><option value="blue">Blue / white</option><option value="paper">Light terminal</option></select><label>Background</label><div class="color-controls"><input type="color" aria-label="Background color" id="term-bg"><input type="text" id="term-bg-hex" aria-label="Background hex color" maxlength="7" autocapitalize="off" spellcheck="false"></div><label>Text color</label><div class="color-controls"><input type="color" aria-label="Text color" id="term-fg"><input type="text" id="term-fg-hex" aria-label="Text hex color" maxlength="7" autocapitalize="off" spellcheck="false"></div><label for="term-font">Font</label><select id="term-font"><option value="classic">Classic terminal</option><option value="courier">Courier New</option><option value="modern">Modern monospace</option></select><label for="term-size">Font size <output id="size-value"></output></label><input type="range" id="term-size" min="16" max="26" step="1"><label for="term-cursor">Cursor</label><select id="term-cursor"><option value="block">Block</option><option value="underline">Underline</option></select><label for="term-scan">Scanlines</label><input type="checkbox" id="term-scan"><label for="term-glow">Phosphor glow</label><input type="checkbox" id="term-glow"><label for="term-touchKeys">Always show touch keys</label><input type="checkbox" id="term-touchKeys"></div><p id="contrast-status" role="status"></p><button type="button" id="prefs-reset">Restore original black &amp; green</button><p class="prefs-note">Changes are saved on this device.</p><div class="backup-actions"><button type="button" id="career-backup">Export career save</button><button type="button" id="career-restore">Restore career save</button><input type="file" id="career-file" accept=".json,application/json" hidden></div><p class="prefs-note">Use backups to move progress to another device or preserve a long career.</p></dialog>
+<div id="career-loading" role="status">Opening your reservationist career…</div>
+<script>
+/* Timeshare 9900 campaign simulation. No dependencies; usable in browser and Node. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.TS9900=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
+'use strict';
+const VERSION=3, WEEKS=52, CAREER_YEARS=10, HORIZON=364, MAX_STAY=99;
+const RESORTS=[
+ {code:'PAL',name:'Palm Cove',week:1,base:101,rooms:12,rate:115},
+ {code:'BAY',name:'Bay Terrace',week:1,base:201,rooms:12,rate:105},
+ {code:'DUN',name:'Dune Point',week:1,base:301,rooms:12,rate:125},
+ {code:'PIN',name:'Pine Ridge',week:3,base:401,rooms:14,rate:135},
+ {code:'COR',name:'Coral Keys',week:5,base:501,rooms:14,rate:155},
+ {code:'SUM',name:'Summit Lodge',week:7,base:601,rooms:16,rate:145}
+];
+const names=['Venn, Elara','Hale, Corin','Morrow, Tessa','Vale, Dorian','Quill, Soren','Aster, Linnea','Briar, Remy','Wren, Tobias','Lark, Noemi','Frost, Ivo','Brook, Mira','Pike, Arden','Rowan, Carys','Stone, Niko','Fen, Opal','Cove, Felix','Meadow, Esme','Reef, Jalen','Sable, Nera','Teal, Cassia','Dale, Ori','Ash, Liora','Marsh, Cato','Grove, Nessa'];
+const date=d=>new Date(Date.UTC(2001,0,6+d)).toISOString().slice(2,10).replace(/(..)-(..)-(..)/,'$2/$3/$1');
+const start=s=>(s.week-1)*7;
+const year=s=>Math.floor((s.week-1)/WEEKS)+1;
+const weekOfYear=s=>(s.week-1)%WEEKS+1;
+const careerLimit=s=>WEEKS*s.careerYears;
+const label=s=>'YEAR '+year(s)+' / WEEK '+String(weekOfYear(s)).padStart(2,'0');
+const rank=s=>year(s)>=8?'Regional operations director':year(s)>=5?'Regional reservation manager':year(s)>=3?'Senior reservationist':year(s)>=2?'Reservationist II':'Reservationist I';
+const active=s=>RESORTS.filter(p=>p.week<=s.week);
+const prop=(s,c)=>s.db[c];
+const byId=(d,id)=>d.res.find(r=>r.id===Number(id));
+const ownerBy=(d,id)=>d.owners.find(o=>o.id===Number(id));
+const overlap=(a,n,b,m)=>a<b+m&&b<a+n;
+const current=r=>r.status!=='CANCELLED'&&r.status!=='DEPARTED';
+function free(d,u,a,n,skip){
+ return d.units.includes(+u)&&!d.blocks.some(b=>b.unit===+u&&overlap(a,n,b.start,b.n))&&!d.res.some(r=>current(r)&&r.id!==Number(skip)&&overlap(a,n,r.start,r.rooms.length)&&r.rooms.some((v,i)=>v===+u&&r.start+i>=a&&r.start+i<a+n));
+}
+function status(d,r){
+ if(!current(r))return r.status;
+ if(r.type==='EV')return 'AWAIT FAX';
+ if(r.rooms.some((u,i)=>!free(d,u,r.start+i,1,r.id)))return 'CONFLICT';
+ if(new Set(r.rooms).size!==1)return 'SPLIT';
+ return r.in?'IN HOUSE':'BOOKED';
+}
+function validRange(s,a,n){return Number.isInteger(a)&&Number.isInteger(n)&&a>=start(s)&&n>=1&&n<=MAX_STAY&&a+n<=start(s)+HORIZON}
+const full=(d,r,a,n,u)=>!!r&&current(r)&&r.start===a&&r.rooms.length===n&&new Set(r.rooms).size===1&&(!u||r.rooms[0]===u)&&free(d,r.rooms[0],a,n,r.id);
+const ok=()=>({ok:true}),bad=message=>({ok:false,message});
+let clerk='SYS';
+function signOn(initials,desk){
+ if(!/^[A-Z]{3}$/.test(initials)||initials==='SYS'||!['CALL','RESORT','ACCT'].includes(desk))throw Error('Invalid operator');
+ clerk=initials+' '+desk;
+}
+function entry(s,message){return date(start(s))+'  '+clerk+'  '+message}
+function record(s,d,message,account){
+ const line=entry(s,message);
+ d.actions++;d.log.unshift(line);s.stats.actions++;
+ if(account)ownerBy(d,account)?.history.unshift(line);
+}
+const archives=[
+ [
+ '11/17/99  JLM CALL  Owner called back. Send confirmations by mail.',
+ '01/09/98  RAE RESORT  Found reading glasses in nightstand. Mailed to owner.',
+ '12/22/97  JLM CALL  Late arrival. Left message with night desk.',
+ '02/04/96  BKT ACCT  Duplicate statement voided. Balance verified.',
+ '01/03/95  RAE RESORT  Daughter picked up keys with written permission.',
+ '12/15/94  KDS CALL  Guest authorization received by fax for next visit.',
+ '08/10/93  MPS CALL  II deposit verified. Filed confirmation copy.',
+ '01/05/92  RAE RESORT  Replaced sticking patio latch during stay.',
+ '12/18/91  JLM CALL  Travelling with infant. Requested crib.',
+ '04/16/90  BKT ACCT  Returned mail. Corrected apartment number.',
+ '03/09/89  MPS CALL  Sent RCI spacebank instructions.',
+ '01/07/88  DLM RESORT  Returned spare key at checkout.',
+ '11/20/87  KDS CALL  Prefers ground floor when available.',
+ '07/23/86  BKT ACCT  Added co-owner per recorded deed.',
+ '01/04/85  DLM RESORT  First visit. Issued parking decal.',
+ '09/14/84  BKT ACCT  Deed recorded. Opened owner file.'
+ ],[
+ '10/21/99  KDS CALL  Reviewed odd-year use with owner.',
+ '02/11/97  DLM RESORT  Left garment bag at desk for pickup.',
+ '12/06/96  JLM CALL  Confirmed after-hours key pickup.',
+ '06/19/92  BKT ACCT  Verified annual half dues by letter.',
+ '08/11/89  MPS CALL  Deed from #6984. Mailed welcome packet.'
+ ],[
+ '03/11/98  DLM RESORT  Returned pool pass by mail.',
+ '02/09/98  MPS CALL  Requested printed resort directions.',
+ '11/13/87  BKT ACCT  Original deed filed.'
+ ]];
+function archive(d){
+ if(d.code!=='PAL')return;
+ if(!ownerBy(d,6984)){
+  const buyer=ownerBy(d,7102);
+  if(buyer){
+   buyer.previous=6984;
+
+   d.owners.push({id:6984,name:'Nell Harrow',phone:'555-0138',address:'8 Sample Court',unit:buyer.unit,week:buyer.week,kind:'Semi-annual',parity:'Odd',successor:7102,balance:0,agreement:'Inactive',notes:[],history:[
+    '08/11/89  BKT ACCT  Deeded to #7102. File closed.',
+    '02/25/89  JLM CALL  Sent transfer forms to owner.',
+    '02/20/87  DLM RESORT  Requested extra key at check-in.',
+    '06/04/85  BKT ACCT  Original deed recorded.'
+   ],paperStays:[['#1824  02/25/89–03/04/89  EX','RCI / L. Moss / Departed'],['#1157  02/21/87–02/28/87  RT','Owner / Unit '+buyer.unit+' / Departed']]});
+  }
+ }
+ archives.forEach((rows,i)=>{
+  const o=ownerBy(d,7101+i);
+  if(!o||o.paperFile)return;
+  o.history=o.history.map(x=>x==='06/10/00  Owner record established'?'06/10/00  SYS  Paper file transferred to owner master':x);
+  o.history.push(...rows);o.paperFile=true;
+ });
+}
+function reservation(d,v){const r={id:d.nextId++,name:v.name,start:v.start,rooms:v.rooms||Array(v.n).fill(v.unit),type:v.type,owner:v.owner||null,in:false,status:'BOOKED',createdWeek:v.week||0};d.res.push(r);return r}
+function block(d,v){const b={id:d.nextBlock++,unit:v.unit,start:v.start,n:v.n,reason:v.reason};d.blocks.push(b);return b}
+function openProperty(s,p){
+ const idx=RESORTS.indexOf(p),base=7101+idx*100;
+ const d={code:p.code,units:Array.from({length:p.rooms},(_,i)=>p.base+i),res:[],blocks:[],owners:[],nextId:4001+idx*10000,nextBlock:1,actions:0,log:[],jobs:[],weeks:[],fees:0,feesClosed:0,rental:0,cost:0,occupied:0,capacity:0};
+ for(let i=0;i<8;i++)d.owners.push({id:base+i,name:names[(idx*5+i)%names.length],address:(100+i)+' Fictional Lane, Sampletown',phone:'555-01'+String(i).padStart(2,'0'),balance:0,notes:[],history:['06/10/00  Owner record established'],agreement:'Inactive',unit:idx===0&&i===0?104:d.units[i],week:((i*7+idx*3)%WEEKS)+1});
+ archive(d);s.db[p.code]=d;return d;
+}
+function newGame(seed=9900,years=CAREER_YEARS){
+ years=Number.isInteger(years)?Math.max(1,Math.min(CAREER_YEARS,years)):CAREER_YEARS;
+ const s={version:VERSION,seed,week:1,careerYears:years,code:'PAL',finished:false,db:{},stats:{points:0,actions:0,fees:0,rental:0,cost:0,occupied:0,capacity:0,completed:0,departures:0,cancellations:0},history:[]};
+ beginWeek(s);return s;
+}
+const templates={
+ split:{label:'Disjointed stay',page:7,rooms:3}, overbook:{label:'Overbook / expired hold',page:6,rooms:2}, wrong:{label:'Wrong arrival week',page:4,rooms:1},
+ inbound:{label:'Exchange inbound',page:3,rooms:1}, maintenance:{label:'Missed maintenance block',page:6,rooms:1},
+ fees:{label:'Owner fees & arrival',page:13,rooms:1}, extension:{label:'Stay extension',page:4,rooms:2}, relocate:{label:'Maintenance relocation',page:7,rooms:2},
+ cancel:{label:'Cancellation request',page:1,rooms:1}, owner:{label:'Book owner week',page:2,rooms:1}, agreement:{label:'Rental agreement',page:13,rooms:0}, note:{label:'Owner service note',page:13,rooms:0}, chain:{label:'Room assignment chain',page:7,rooms:4}
+};
+const schedule=[
+ [['split','fees'],['overbook','inbound'],['wrong','maintenance']],
+ [['extension','agreement'],['cancel','owner'],['relocate','note']],
+ [['chain','inbound'],['wrong','fees'],['extension','maintenance'],['split','owner']],
+ [['overbook','note'],['chain','agreement'],['relocate','inbound'],['wrong','cancel']],
+ [['chain','owner','fees'],['extension','overbook','note'],['split','relocate','inbound'],['wrong','maintenance','agreement'],['overbook','owner','cancel']],
+ [['relocate','wrong','note'],['chain','inbound','fees'],['extension','maintenance','owner'],['split','overbook','agreement'],['chain','cancel','inbound']],
+ [['chain','extension','note'],['relocate','owner','fees'],['overbook','wrong','inbound'],['chain','maintenance','cancel'],['split','agreement','fees'],['chain','overbook','owner']],
+ [['extension','overbook','inbound'],['chain','relocate','note'],['wrong','owner','agreement'],['split','fees','maintenance'],['chain','inbound','cancel'],['relocate','extension','owner']],
+ [['chain','overbook','fees'],['extension','wrong','maintenance'],['relocate','inbound','owner'],['chain','cancel','note'],['split','overbook','agreement'],['chain','extension','inbound']],
+ [['chain','relocate','owner'],['overbook','extension','fees'],['chain','wrong','inbound'],['relocate','maintenance','agreement'],['chain','overbook','note'],['split','extension','owner']]
+];
+function scheduleFor(s,index){
+ if(s.week<=schedule.length)return schedule[s.week-1][index];
+ const w=weekOfYear(s),y=year(s);
+ const season=w<=13?'winter':w<=26?'spring':w<=39?'summer':'fall';
+ const pools={
+  winter:[['wrong','overbook','extension','relocate'],['owner','fees','maintenance','agreement'],['inbound','note','cancel']],
+  spring:[['split','chain','extension','wrong'],['inbound','owner','relocate','maintenance'],['cancel','agreement','note','fees']],
+  summer:[['chain','overbook','split','extension'],['inbound','relocate','wrong','owner'],['fees','maintenance','cancel','note']],
+  fall:[['relocate','extension','overbook','chain'],['owner','inbound','wrong','maintenance'],['fees','agreement','cancel','note']]
+ };
+ const pick=(arr,salt)=>arr[((Math.imul(s.seed+index*101+s.week*73+salt*311,2654435761)>>>0)%arr.length)];
+ const used=pools[season].map((arr,i)=>pick(arr,i+1));
+ const extra=y>=4?2:y>=2?1:0;
+ const candidates=['maintenance','inbound','fees','note','cancel','owner','extension','agreement','split','wrong','overbook','relocate','chain'].filter(x=>!used.includes(x));
+ for(let i=0;i<extra;i++){const v=pick(candidates,7+i);used.push(v);candidates.splice(candidates.indexOf(v),1)}
+ return used;
+}
+const codes=['RR','R1','R2','R3','R4','R5'];
+function guide(d){
+ const i=RESORTS.findIndex(p=>p.code===d.code);
+ return {assessment:[420,480,450,510,600,560][i],blocks:[true,false,true,false,true,false][i],notice:[14,30,7,21,45,60][i],window:[52,39,26,48,52,36][i],rack:RESORTS[i].rate};
+}
+function rate(d,code='RR'){return Math.round(guide(d).rack*(10-codes.indexOf(code))*10)/100}
+const agencies=['RCI','II','Cove Swap','Pine & Post','Sunbird Exchange'];
+const intervalWeek=a=>Math.floor(a/7)%52+1;
+const intervalYear=a=>Math.floor(a/364)+1;
+function color(d,w){
+ const peak=d.code==='SUM'||d.code==='PIN';
+ if(w>=50||w===1)return 'Red';
+ if(peak)return w<=12?'Red':w<=19||w>=43?'White':'Blue';
+ return w>=23&&w<=36?'Red':w>=13&&w<=43?'White':'Blue';
+}
+function deed(d,o){
+ const kind=o.kind||['Fixed','Semi-annual','Float','Float','Float','Fixed','Semi-annual','Float'][+o.id%100-1]||'Fixed';
+ const weeks=[o.week],parity=o.parity||(+o.id%100===2?'Odd':'Even');
+ return {kind,weeks,parity,season:o.season||color(d,o.week)};
+}
+function rights(d,o){
+ const t=deed(d,o);
+ return t.kind==='Float'?'Float / '+t.season+' / 1 week per year':t.kind+(t.kind==='Semi-annual'?' '+t.parity+' years':'')+' / unit '+o.unit+' / '+t.weeks.map(w=>'W'+w+' '+color(d,w)).join(' + ');
+}
+function eligible(d,o,a,n,u,skip){
+ if(o.successor)return 'Former owner. See account '+o.successor;
+ const t=deed(d,o),w=intervalWeek(a),y=intervalYear(a);
+ if(t.kind==='Semi-annual'&&t.parity!==(y%2?'Odd':'Even'))return t.parity+' years only. Resort year '+(2000+y)+' is ineligible.';
+ if(a%7||n!==7)return 'Owner use requires a full Saturday-to-Saturday week.';
+ if(t.kind==='Float'&&color(d,w)!==t.season)return 'Float requires a '+t.season+' week.';
+ if(t.kind!=='Float'&&(!t.weeks.includes(w)||+u!==o.unit))return 'Check deed: '+rights(d,o);
+ if(d.res.some(r=>(r.owner===o.id||r.depositor===o.id||o.priorIds?.includes(r.depositor||r.owner))&&r.id!==skip&&r.status!=='CANCELLED'&&intervalYear(r.start)===y&&(t.kind==='Float'||intervalWeek(r.start)===w)))return 'Interval already used or banked for this year.';
+ return '';
+}
+// Generate a recurring contract only when the desk needs its first transaction.
+function contract(d,kind,a,u,slot){
+ const w=intervalWeek(a),key=kind+'-'+(kind==='Semi-annual'?w+'-'+intervalYear(a)%2:w)+'-'+slot;
+ const existing=d.owners.find(o=>!o.successor&&o.contract===key);
+ if(existing)return existing;
+ const id=80000+RESORTS.findIndex(p=>p.code===d.code)*1000+d.owners.length;
+ const o={id,kind,parity:intervalYear(a)%2?'Odd':'Even',contract:key,week:w,unit:u,season:color(d,w),name:names[id%names.length],phone:'555-01'+String(id%100).padStart(2,'0'),address:'17 Sample Way',balance:0,notes:[],history:[],agreement:'Inactive'};
+ d.owners.push(o);return o;
+}
+function dispatch(s,d,index){
+ const a=start(s);
+ const post=(r,type,label)=>d.jobs.push({id:d.code+'-'+s.week+'-'+type,type,label,page:35,a,week:s.week,refs:[r.id],units:[],data:{r:r.id}});
+ for(const r of d.res)if(r.type==='EV'&&r.start===a){
+  const i=(s.seed+r.id+s.week*17)%names.length;
+  r.fax={name:names[i],phone:'555-01'+String((i+s.week)%100).padStart(2,'0'),party:1+i%4,ref:'F'+r.id+'-'+s.week};
+  post(r,'fax','Weekly inbound fax');
+ }
+ if(index!==(s.week-1)%active(s).length||s.week>=careerLimit(s))return;
+ const day=a+7,kind=['Fixed','Semi-annual','Float'][Math.floor((s.week-1)/6)%3];
+ const candidates=d.units.filter(u=>free(d,u,day,7));
+ if(!candidates.length)return;
+ const o=contract(d,kind,day,candidates[0],'exchange'),u=kind==='Float'?candidates[0]:o.unit;
+ if(!free(d,u,day,7)||eligible(d,o,day,7,u))return;
+ const r=reservation(d,{name:o.name,owner:o.id,unit:u,n:7,start:day,type:'RT',week:s.week});
+ const roll=((Math.imul(s.seed+s.week*7919,1664525)+1013904223)>>>0)%10;
+ r.agency=s.week===1?'RCI':s.week===2?'II':roll<4?'RCI':roll<7?'II':agencies[2+roll%3];
+ r.depositor=o.id;r.report=s.week;
+ post(r,'deposit','Owner exchange report');
+}
+function exchange(s,d,id,v){
+ const r=byId(d,id),o=ownerBy(d,r?.depositor);
+ if(!canUse(s,d)||!o||!current(r)||!d.jobs.some(j=>j.data.r===r.id&&['deposit','fax'].includes(j.type)))return bad('No active exchange report for this reservation.');
+ const code=String(v.code||'').trim().toUpperCase();
+ if(r.type==='RT'){
+  if(code!=='EV')return bad('Owner exchange reported. Change RT to EV.');
+  r.type='EV';r.owner=null;r.name='Exchange pending';
+ }else if(r.type==='EV'&&r.fax){
+  const f=r.fax;
+  if(code!=='EX'||String(v.name).trim().toLowerCase()!==f.name.toLowerCase()||String(v.phone).replace(/\D/g,'')!==f.phone.replace(/\D/g,'')||+v.party!==f.party||String(v.ref).trim().toUpperCase()!==f.ref)return bad('Compare type, confirmation, guest, phone and party with the fax.');
+  Object.assign(r,{type:'EX',name:f.name,party:f.party,phone:f.phone,ref:f.ref});
+ }else return bad('No pending change. Wait for the weekly fax.');
+ const line=r.agency+' #'+r.id+' '+(code==='EV'?'RT to EV':'EV to EX / '+r.name);
+ record(s,d,line,o.id);return ok();
+}
+
+function assessment(d,o){return guide(d).assessment*(deed(d,o).kind==='Semi-annual'?0.5:1)}
+function bill(s,d){
+ const y=year(s);
+ for(const o of d.owners){
+  if(o.successor||o.billed>=y)continue;
+  const amount=assessment(d,o);
+  o.balance=Math.round((o.balance+amount)*100)/100;
+  o.billed=y;
+  o.history.unshift(date(start(s))+'  SYS  Assessment '+(2000+y)+' $'+amount.toFixed(2));
+ }
+}
+function beginWeek(s){
+ const a=start(s);
+ active(s).forEach((p,index)=>{
+ const d=s.db[p.code]||openProperty(s,p);d.jobs=[];
+ const used=new Set(), ownerUsed=new Set();
+ const pickOwner=()=>{const shift=s.week<=10?0:(s.week+index*3)%8;const list=[...d.owners.slice(shift),...d.owners.slice(0,shift)].filter(o=>!o.contract&&!o.successor);const o=list.find(x=>!ownerUsed.has(x.id));ownerUsed.add(o.id);return o};
+ const pick=(count,needFuture=false)=>{const shift=s.week<=10?0:(s.week+index*5)%d.units.length;return [...d.units.slice(shift),...d.units.slice(0,shift)].filter(u=>!used.has(u)&&free(d,u,a,needFuture?14:7)).slice(0,count)};
+ const types=scheduleFor(s,index);
+ for(let j=0;j<types.length;j++){
+   let type=types[j],us=pick(templates[type].rooms,type==='wrong');
+   // If the player has filled inventory with persistent future bookings, office work replaces an unavailable room case.
+   if(us.length!==templates[type].rooms){type= j%2?'agreement':'note';us=[]}
+   us.forEach(u=>used.add(u));
+   const id=p.code+'-'+s.week+'-'+(j+1);
+   const job={id,type,label:templates[type].label,page:templates[type].page,units:us,a,refs:[],data:{},week:s.week};
+   const [u,v,w,z]=us;
+   let guestNum=0;
+   const guest=()=>names[(s.seed+s.week*7+index*5+j*3+guestNum++)%names.length]+' / '+id+'-'+guestNum;
+   const add=(unit,t='Rental',off=0,n=7,extra={})=>{const r=reservation(d,{name:guest(),start:a+off,n,unit,type:t,week:s.week,...extra});job.refs.push(r.id);return r};
+   const o=()=>pickOwner();
+   switch(type){
+    case 'split':case 'chain':{
+     const r=add(u,'RCI',0,7,{rooms:[u,u,u,v,v,v,v]});
+     const b=add(u,'Rental',3,4); const c=add(v,'II',0,3);
+     if(type==='chain'){const tail=add(w,'Rental',3,4);job.data={r:r.id,b:b.id,c:c.id,tail:tail.id,u,v,w,z}}
+     else job.data={r:r.id,b:b.id,c:c.id,u,v,w};
+     break}
+    case 'overbook':{const r=add(u,'RCI'),b=add(u,'Rental');const hold=block(d,{unit:v,start:a,n:7,reason:'Expired hold'});job.data={r:r.id,b:b.id,block:hold.id};break}
+    case 'wrong':{const r=add(u,'II',7);job.data={r:r.id,u};break}
+    case 'inbound':job.data={name:guest(),type:(s.week+j+index)%2?'II':'RCI',offset:2,n:5,u};break;
+    case 'maintenance':job.data={u,offset:1,n:5};break;
+    case 'fees':{const who=s.week===1&&index===0?o():contract(d,'Float',a,u,'fees');if(eligible(d,who,a,7,u)){job.type='note';job.label='Owner service note';job.data={owner:who.id,note:'Confirmed callback '+id};break}const r=add(u,'Owner',0,7,{name:who.name,owner:who.id});job.data={r:r.id,owner:who.id};break}
+    case 'extension':{const r=add(u,'Rental',0,3),b=add(u,'II',3,4);job.data={r:r.id,b:b.id,u,v};break}
+    case 'relocate':{const r=add(u,'RCI');job.data={r:r.id,u,v};break}
+    case 'cancel':{const r=add(u,'Rental',2,4);job.data={r:r.id};break}
+    case 'owner':{const who=contract(d,'Float',a,u,'request');
+    if(eligible(d,who,a,7,u)){job.type='note';job.page=13;job.label='Owner service note';job.data={owner:who.id,note:'Confirmed callback '+id}}
+    else job.data={owner:who.id,u,n:7};break}
+    case 'agreement':{const who=o();job.data={owner:who.id,target:who.agreement==='Active'?'Inactive':'Active'};break}
+    case 'note':{const who=o();job.data={owner:who.id,note:'Confirmed callback '+id};break}
+   }
+   d.jobs.push(job);
+ }
+ dispatch(s,d,index);bill(s,d);
+ });
+}
+function jobDone(d,j){
+ const a=j.a,x=j.data,r=id=>byId(d,id),o=id=>ownerBy(d,id);
+ switch(j.type){
+ case 'deposit':return r(x.r).type==='EV';
+ case 'fax':return r(x.r).type==='EX'&&r(x.r).ref===r(x.r).fax.ref;
+ case 'split':return full(d,r(x.r),a,7,x.u)&&full(d,r(x.b),a+3,4,x.v)&&full(d,r(x.c),a,3,x.v);
+ case 'chain':return full(d,r(x.r),a,7,x.u)&&full(d,r(x.b),a+3,4,x.v)&&full(d,r(x.c),a,3,x.v)&&full(d,r(x.tail),a+3,4,x.z);
+ case 'overbook':return full(d,r(x.r),a,7)&&full(d,r(x.b),a,7)&&!d.blocks.some(b=>b.id===x.block);
+ case 'wrong':return full(d,r(x.r),a,7,x.u);
+ case 'inbound':return d.res.some(r=>r.name.toLowerCase()===x.name.toLowerCase()&&r.type===x.type&&full(d,r,a+x.offset,x.n,x.u));
+ case 'maintenance':return d.blocks.some(b=>b.unit===x.u&&b.start===a+x.offset&&b.n===x.n&&b.reason==='Maintenance');
+ case 'fees':return o(x.owner).balance===0&&r(x.r).in&&full(d,r(x.r),a,7);
+ case 'extension':return full(d,r(x.r),a,7,x.u)&&full(d,r(x.b),a+3,4,x.v);
+ case 'relocate':return full(d,r(x.r),a,7,x.v)&&d.blocks.some(b=>b.unit===x.u&&b.start===a&&b.n===7&&b.reason==='Maintenance');
+ case 'cancel':return r(x.r).status==='CANCELLED';
+ case 'owner':return d.res.some(r=>r.owner===x.owner&&r.type==='Owner'&&full(d,r,a,x.n,x.u));
+ case 'agreement':return o(x.owner).agreement===x.target;
+ case 'note':return o(x.owner).notes.some(n=>n.includes(x.note));
+ default:return false;
+ }
+}
+function jobMemo(d,j){
+ const x=j.data,a=j.a,r=id=>'#'+id,o=id=>ownerBy(d,id).name+' / account '+id;
+ switch(j.type){
+ case 'deposit':return byId(d,x.r).agency+' owner report / #'+x.r+'. Change RT to EV. Leave the week reserved until the inbound fax arrives next shift.';
+ case 'fax':return byId(d,x.r).agency+' inbound / #'+x.r+'. Change EV to EX and key in the guest from the fax.';
+ case 'split':return r(x.r)+' wants unit '+x.u+' for the whole week. '+r(x.b)+' should finish in '+x.v+' for its existing dates; '+r(x.c)+' stays there for its first three nights. Use room '+x.w+' temporarily if needed. Keep every stay intact.';
+ case 'chain':return r(x.r)+' needs '+x.u+' all week. '+r(x.b)+' must finish in '+x.v+', '+r(x.c)+' stays in '+x.v+', and '+r(x.tail)+' must finish in '+x.z+'. Preserve original dates and use '+x.w+' as the swing room.';
+ case 'overbook':return r(x.r)+' and '+r(x.b)+' are double-booked for seven nights. Release the expired hold, then give each a separate uninterrupted room.';
+ case 'wrong':return r(x.r)+' belongs on '+date(a)+', not next week. Correct to seven nights in '+x.u+'.';
+ case 'inbound':return x.name+' • '+x.type+' inbound, '+date(a+x.offset)+' for '+x.n+' nights in '+x.u+'. Enter precisely as received.';
+ case 'maintenance':return 'Engineering: block '+x.u+' from '+date(a+x.offset)+' for '+x.n+' nights, reason Maintenance.';
+ case 'fees':return o(x.owner)+' has $'+ownerBy(d,x.owner).balance+' due. Settle maintenance fees (P in 13) and check in '+r(x.r)+' in 8.';
+ case 'extension':return r(x.r)+' wants seven nights from '+date(a)+' in '+x.u+'. Relocate '+r(x.b)+' to '+x.v+' without changing its dates, then extend the first booking.';
+ case 'relocate':return 'Engineering needs '+x.u+' all week. Move '+r(x.r)+' to '+x.v+' for its original seven nights and block '+x.u+' for Maintenance.';
+ case 'cancel':return r(x.r)+' called to cancel. Display the reservation (1), then use X and confirm the cancellation.';
+ case 'owner':return o(x.owner)+' requests '+x.n+' nights from '+date(a)+' in '+x.u+'. Enter an Owner reservation with account number in 2.';
+ case 'agreement':return o(x.owner)+' requests rental agreement '+x.target+'. Open the master record and use R.';
+ case 'note':return o(x.owner)+' requests a service record. Enter exact note: '+x.note+' (N in 13).';
+ }
+}
+function canUse(s,d){return !s.finished&&active(s).some(p=>p.code===d.code)}
+function move(s,d,id,u,f,t){
+ const r=byId(d,id);
+ if(r?.depositor)return bad('Exchange record locked. Use FX for report entry.');
+ if(!canUse(s,d)||!r||!current(r)||r.in||r.start<start(s))return bad('Reservation is locked or inactive.');
+ if(!Number.isInteger(f)||!Number.isInteger(t)||f<1||t<f||t>r.rooms.length||!free(d,u,r.start+f-1,t-f+1,r.id))return bad('Check unit, night range and availability.');
+ if(r.owner&&deed(d,ownerBy(d,r.owner)).kind!=='Float')return bad('Fixed unit is part of the deed.');
+ r.rooms.fill(+u,f-1,t);record(s,d,'Moved #'+id+' to '+u,r.owner||r.depositor);return ok();
+}
+function saveReservation(s,d,v,id){
+ const r=id?byId(d,id):null;
+ if(r?.depositor)return bad('Use FX for the exchange report.');
+ if(!canUse(s,d)||(id&&(!r||!current(r)||r.in||r.start<start(s))))return bad('Reservation is locked or inactive.');
+ if(!validRange(s,v.start,v.n))return bad('Select up to 99 nights within the rolling 52-week calendar.');
+ if(!free(d,v.unit,v.start,v.n,r?.id))return bad('Invalid or occupied unit. Check availability.');
+ const type=r?.type||v.type,account=r?.owner||v.owner||null,owner=type==='Owner'?ownerBy(d,account):null;
+ if(!['Rental','RCI','II','Owner'].includes(type)||(!owner&&type==='Owner')||(!owner&&!String(v.name||'').trim()))return bad('Enter guest name or valid owner account.');
+ if(owner){
+  if(d.jobs.some(j=>j.type==='owner'&&j.data.owner===owner.id&&(v.start!==j.a||+v.unit!==j.data.u)))return bad('Use the week and unit requested by this owner.');
+  if(d.jobs.some(j=>j.type==='fees'&&j.data.r===r?.id&&v.start!==j.a))return bad('This arrival is due this week.');
+  if(d.jobs.some(j=>j.units.includes(+v.unit)&&overlap(v.start,v.n,j.a,7)&&!j.refs.includes(r?.id)&&!(j.type==='owner'&&j.data.owner===owner.id)))return bad('Room reserved for another desk case.');
+  if(v.start-start(s)>=guide(d).window*7)return bad('Owner booking window: '+guide(d).window+' weeks including this week.');
+  if(r&&r.start!==v.start&&r.start-start(s)<guide(d).notice)return bad('Inside owner cancellation cutoff. Dates locked.');
+  const err=eligible(d,owner,v.start,v.n,v.unit,r?.id);if(err)return bad(err)}
+ const name=owner?owner.name:String(v.name||'').trim();
+ if(name.length>80)return bad('Guest name exceeds 80 characters.');
+ const fields={name,start:v.start,rooms:Array(v.n).fill(+v.unit),type,owner:owner?.id||null};
+ if(type==='Rental'){
+  fields.rateCode=v.rateCode||r?.rateCode||'RR';
+  if(!codes.includes(fields.rateCode))return bad('Use RR or R1 through R5.');
+ }
+ const saved=r?Object.assign(r,fields):reservation(d,{...fields,week:s.week});
+ record(s,d,'Saved #'+saved.id+' in '+v.unit+' / '+date(saved.start),saved.owner);return {ok:true,id:saved.id};
+}
+function addBlock(s,d,u,a,n,reason){
+ if(reason==='Owner hold'&&!guide(d).blocks)return bad('No owner room blocks at '+d.code+'. See RG.');
+ if(!canUse(s,d)||!validRange(s,a,n)||!['Maintenance','Owner hold'].includes(reason)||!free(d,u,a,n))return bad('Check dates, reason and room availability.');
+ const b=block(d,{unit:+u,start:a,n,reason});record(s,d,'Blocked '+u+' '+date(a)+' / '+n+' nights');return {ok:true,id:b.id};
+}
+function release(s,d,id){
+ const i=d.blocks.findIndex(b=>b.id===+id);
+ if(!canUse(s,d)||i<0||d.blocks[i].start+d.blocks[i].n<=start(s))return bad('Block is unavailable.');
+ const [b]=d.blocks.splice(i,1);record(s,d,'Released block '+b.unit);return ok();
+}
+function checkin(s,d,id){
+ const r=byId(d,id),a=start(s);
+ if(r?.type==='EV'||r?.type==='RT')return bad('Inbound details required before check-in.');
+ if(!canUse(s,d)||!r||!current(r)||r.in||r.start<a||r.start>=a+7||status(d,r)!=='BOOKED')return bad('Check arrival date, room conflicts and split nights.');
+ const owner=ownerBy(d,r.owner);if(owner?.balance)return bad('Fees outstanding on account '+owner.id);
+ for(const j of d.jobs){
+  const x=j.data,related=j.refs.includes(r.id)||(j.type==='inbound'&&r.name.toLowerCase()===x.name.toLowerCase()&&r.type===x.type)||(j.type==='owner'&&r.owner===x.owner&&r.type==='Owner');
+  if(!related&&r.rooms.some(u=>j.units.includes(u)))return bad('This room is reserved for a desk assignment this week. Reassign before check-in.');
+  if(j.type==='fees'&&x.r===r.id){if(!full(d,r,j.a,7))return bad('Confirm the owner’s correct seven-night arrival before check-in.');continue}
+  if(related&&!jobDone(d,j))return bad('Finish the assignment case before checking in this guest.');
+ }
+ // Keep assigned case stays editable until close: their dates/rooms may need further corrections.
+ r.in=true;record(s,d,'Checked in #'+id,r.owner||r.depositor);return ok();
+}
+function cancel(s,d,id){
+ const r=byId(d,id);if(r?.depositor)return bad('Exchange report is locked.');if(!canUse(s,d)||!r||!current(r)||r.in||r.start<start(s))return bad('Reservation is locked or inactive.');
+ if(r.owner&&r.start-start(s)<guide(d).notice)return bad('Owner cancellation requires '+guide(d).notice+' days notice.');
+ if(d.jobs.some(j=>j.refs.includes(r.id)&&j.type!=='cancel'))return bad('This guest is part of a required case. Preserve the stay.');
+ r.status='CANCELLED';s.stats.cancellations++;record(s,d,'Cancelled #'+id,r.owner||r.depositor);return ok();
+}
+function pay(s,d,id,amount){
+ const o=ownerBy(d,id);if(!canUse(s,d)||!o||o.successor||!Number.isFinite(amount)||amount<=0||amount>o.balance||Math.abs(amount*100-Math.round(amount*100))>1e-6)return bad('Check outstanding balance and payment amount.');
+ o.balance=Math.round((o.balance-amount)*100)/100;d.fees+=amount;s.stats.fees+=amount;record(s,d,'Posted $'+amount.toFixed(2)+' to '+id,id);return ok();
+}
+function transfer(s,d,id,v){
+ const old=ownerBy(d,id),name=String(v.name||'').trim();
+ if(!canUse(s,d)||!old||old.successor||!name||name.length>80)return bad('Check owner status and buyer name.');
+ if(d.jobs.some(j=>j.data.owner===old.id&&!jobDone(d,j))||d.res.some(r=>current(r)&&(r.owner===old.id||r.depositor===old.id)))return bad('Finish open cases and resolve active reservations before transfer.');
+ if(old.balance)return bad('Post outstanding dues before transfer.');
+ if(v.escrow&&!/^\d{1,7}(\.\d{1,2})?$/.test(v.escrow))return bad('Check escrow amount.');
+ const t=deed(d,old),next=Math.max(900000,...d.owners.map(o=>o.id))+1;
+ const buyer={id:next,name,escrow:v.escrow?Number(v.escrow):null,address:v.address||'',phone:v.phone||'',balance:0,notes:[],history:[],agreement:'Inactive',unit:old.unit,week:old.week,kind:t.kind,season:t.season,parity:t.parity,contract:old.contract,billed:old.billed,previous:old.id,priorIds:[...(old.priorIds||[]),old.id]};
+ old.successor=next;d.owners.push(buyer);
+ record(s,d,'Deed #'+old.id+' to #'+next+' / '+name,old.id);
+ buyer.history.push(entry(s,'New deed from #'+old.id+' / '+old.name));
+ return {ok:true,id:next};
+}
+function updateOwner(s,d,id,kind,v){
+ const o=ownerBy(d,id);if(!canUse(s,d)||!o||o.successor)return bad('Owner record unavailable.');
+ if(kind==='note'&&String(v).trim()){o.notes.unshift(entry(s,String(v).trim()))}
+ else if(kind==='agreement'&&['Active','Inactive'].includes(v)){o.agreement=v}
+ else if(kind==='contact'&&String(v.name||'').trim()){Object.assign(o,{name:v.name,address:v.address,phone:v.phone});d.res.filter(r=>current(r)&&r.owner===o.id).forEach(r=>r.name=o.name)}
+ else return bad('Check account fields.');
+ record(s,d,'Account '+id+' / '+(kind==='note'?'Note / '+String(v).trim():kind==='agreement'?'Rental agreement '+v:'Contact updated'),id);return ok();
+}
+function readiness(s){
+ const desks=active(s).map(p=>{const d=prop(s,p.code),done=s.finished?d.jobs.length:d.jobs.filter(j=>jobDone(d,j)).length;return {code:p.code,done,total:d.jobs.length,conflicts:d.res.filter(r=>current(r)&&status(d,r)==='CONFLICT').length}});
+ return {desks,ready:!s.finished&&desks.every(x=>x.done===x.total&&x.conflicts===0)};
+}
+function closeWeek(s){
+ const ready=readiness(s);if(!ready.ready)return bad('All active desks must clear their cases and conflicts.');
+ const a=start(s),entry={week:s.week,year:year(s),weekOfYear:weekOfYear(s),points:0,fees:0,rental:0,cost:0,occupied:0,capacity:0,desks:[]};
+ for(const p of active(s)){
+  const d=prop(s,p.code);let occupied=0,rental=0,capacity=d.units.length*7,departures=0;
+  for(const r of d.res.filter(current)){
+   const nights=r.rooms.filter((_,i)=>r.start+i>=a&&r.start+i<a+7).length;
+   occupied+=nights;if(r.type==='Rental')rental+=nights*rate(d,r.rateCode);
+   if(r.start+r.rooms.length<=a+7){r.in=false;r.status='DEPARTED';departures++;ownerBy(d,r.owner||r.depositor)?.history.unshift(date(r.start+r.rooms.length)+'  SYS  Departed #'+r.id)}
+   else if(r.start<a+7){r.in=true;}
+  }
+  const unavailable=d.blocks.reduce((n,b)=>n+Math.max(0,Math.min(a+7,b.start+b.n)-Math.max(a,b.start)),0);
+  capacity-=unavailable;
+  const cost=d.units.length*45+occupied*12,points=d.jobs.length*100;
+  const fees=d.fees-(d.feesClosed||0);d.feesClosed=d.fees;entry.fees+=fees;
+  const summary={code:p.code,week:s.week,points,fees,occupied,capacity,rental,cost,departures,jobs:d.jobs.map(j=>({id:j.id,type:j.type,label:j.label,done:true}))};
+  d.weeks.push(summary);entry.desks.push({code:p.code,week:s.week,points,fees,occupied,capacity,rental,cost,departures});
+  for(const k of ['points','occupied','capacity','rental','cost'])entry[k]+=summary[k];
+  d.rental+=rental;d.cost+=cost;d.occupied+=occupied;d.capacity+=capacity;s.stats.departures+=departures;s.stats.completed+=d.jobs.length;
+  // Keep blocks and reservations as historical records. Old dates don't affect future availability.
+ }
+ for(const k of ['points','occupied','capacity','rental','cost'])s.stats[k]+=entry[k];
+ s.history.push(entry);
+ if(s.week===careerLimit(s)){s.finished=true;return {ok:true,finished:true,yearClosed:true}}
+ const yearClosed=weekOfYear(s)===WEEKS;s.week++;beginWeek(s);return {ok:true,finished:false,yearClosed};
+}
+function extendCareer(s){
+ if(!s.finished||s.week!==careerLimit(s))return bad('Finish the current career before extending it.');
+ if(s.careerYears>=CAREER_YEARS)return bad('The ten-year career is complete.');
+ s.careerYears++;s.finished=false;s.week++;beginWeek(s);return ok();
+}
+function annualStats(s){
+ const totals={};
+ for(const e of s.history){const y=e.year??Math.floor((e.week-1)/WEEKS)+1;const t=totals[y]??={year:y,weeks:0,points:0,fees:0,rental:0,cost:0,occupied:0,capacity:0};t.weeks++;for(const k of ['points','fees','rental','cost','occupied','capacity'])t[k]+=e[k]||0}
+ return Object.values(totals);
+}
+function snapshot(s){return JSON.stringify(s)}
+function load(raw){try{const s=JSON.parse(raw);if(s.version!==VERSION||!Number.isInteger(s.week)||s.week<1||!Number.isInteger(s.careerYears)||s.careerYears<1||s.careerYears>CAREER_YEARS||s.week>careerLimit(s)||!s.db||!s.stats||!s.history||!s.db[s.code])return null;for(const p of active(s)){const d=s.db[p.code];if(!d||!Array.isArray(d.res)||!Array.isArray(d.units)||!Array.isArray(d.owners)||!Array.isArray(d.blocks)||!Array.isArray(d.jobs)||!Array.isArray(d.weeks))return null;archive(d)}return s}catch{return null}}
+return {transfer,signOn,assessment,bill,guide,codes,rate,rights,deed,color,eligible,exchange,intervalWeek,VERSION,WEEKS,CAREER_YEARS,HORIZON,MAX_STAY,RESORTS,date,start,year,weekOfYear,careerLimit,label,rank,scheduleFor,annualStats,extendCareer,active,prop,byId,ownerBy,current,free,status,full,newGame,jobDone,jobMemo,move,saveReservation,addBlock,release,checkin,cancel,pay,updateOwner,readiness,closeWeek,snapshot,load};
+});
+
+</script>
 <script>
 const $=s=>document.querySelector(s)
 function landscape(){
@@ -45,176 +646,464 @@ function landscape(){
  for(let shadow of [1,0]){let x=w*.045;for(let ch of 'TIMESHARE 9900'){if(ch==' '){x+=s*2;continue}let rows=glyph[ch].split('/');rows.forEach((l,i)=>[...l].forEach((b,j)=>{if(+b)rect(x+j*s+shadow,y+i*s+shadow*2,s,s,shadow?'#151537':+ch>=0?'#ffbd60':'#fff5dc')}));x+=s*(rows[0].length+1)}}
 }
 new ResizeObserver(landscape).observe($('canvas'))
-const resorts={PAL:'Palm Cove',BAY:'Bay Terrace',DUN:'Dune Point'}
-let state,page=0,stack=[],ctx={},sound=false,audio,msg='',error=false
-const titles=['Main Front Desk Menu','Reservation search','New reservation','Exchange inbound','Change reservation','Availability search','Room blocking','Room assignments','Arrivals list','In-house guests','Reservation register','Shift log','Account directory','Owner master record','Rental agreements','Shift report','Keyboard help','Restart shift','Reservation detail','Owner name search','Update contact','Account notes','Owner history','Post payment','Rental agreement','Edit reservation','Move room nights','Change room block']
-const date=n=>new Date(Date.UTC(2001,6,7+state.day*7+n)).toISOString().slice(2,10).replace(/(..)-(..)-(..)/,'$2/$3/$1')
-function setup(day=0,code='PAL',total=0){
- state={day,code,total,db:{}}
- Object.keys(resorts).forEach((k,index)=>{
- let u=101+100*index,units=Array.from({length:6},(_,i)=>u+i)
- let names=['Ellis, Mae','Garcia, Luis','Park, Mina','Reed, Joan','Bell, Dana','Hill, Rob','Ford, Alma','Lane, Theo'].map((_,i,a)=>a[(i+day+index)%a.length])
- let owners=names.slice(0,3).map((name,i)=>({id:7101+i,name,address:42+i+' Harbor Dr, Fairview, CA',phone:'555-010'+i,balance:i?0:245,notes:[],history:['06/10/00  Owner stay','01/08/01  Banked week with RCI'],agreement:'Inactive',unit:u+i}))
- let res=[]
- function add(id,i,a,n,t,rooms){res.push({id,name:names[i],start:a,type:t,rooms:rooms||Array(n).fill(u+i),in:false,owner:t=='Owner'?7101+i:null})}
- add(4001,0,0,7,'Owner',[u,u,u,u+1,u+1,u+1,u+1])
- add(4002,3,3,4,'Rental',Array(4).fill(u))
- add(4003,1,0,3,'Owner')
- add(4004,2,7,7,'Owner')
- add(4005,4,0,7,'RCI',Array(7).fill(u+3))
- add(4006,5,0,7,'Rental',Array(7).fill(u+3))
- add(4007,6,0,2,'II',Array(2).fill(u+5))
- state.db[k]={units,res,owners,blocks:[{unit:u+4,start:0,n:7,reason:'Stale hold'}],names,actions:0,log:[]}
- })
-}
-try{state=JSON.parse(localStorage.ts9900v1)}catch{}if(!state)setup()
-const db=()=>state.db[state.code],esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
-function jobs(){
- let {res,units:u,blocks,owners,names}=db(),r=id=>res.find(x=>x.id==id),full=(x,a,n)=>x.start==a&&x.rooms.length==n&&new Set(x.rooms).size==1&&!!x.rooms[0]&&free(x.rooms[0],a,n,x)
- return [
- ['Keep one room all week','#4001 • '+owners[0].name+' has a split stay. Move #4002 to '+u[5]+', put #4001 in '+u[0]+' all week, then move #4002 to '+u[1]+'.',7,full(r(4001),0,7)&&full(r(4002),3,4)&&r(4002).rooms[0]!=u[5]],
- ['Resolve the overbook','Two bookings share '+u[3]+'. The hold on '+u[4]+' expired. Release it in 6, then move one guest in 7. Keep both stays intact.',6,full(r(4005),0,7)&&full(r(4006),0,7)&&!blocks.some(b=>b.reason=='Stale hold')],
- ['Correct the arrival week','#4004 should arrive '+date(0)+' for 7 nights in '+u[2]+'. Edit the reservation date and unit.',25,full(r(4004),0,7)&&r(4004).rooms[0]==u[2]],
- ['Enter an II inbound',names[7]+' • '+date(2)+' for 5 nights. Book unit '+u[5]+' through Interval International (II).',3,res.some(x=>x.type=='II'&&x.name.toLowerCase()==names[7].toLowerCase()&&full(x,2,5)&&x.rooms[0]==u[5])],
- ['Block the missed week','Maintenance needs '+u[0]+' from '+date(7)+' for 7 nights. Place a maintenance block.',6,blocks.some(b=>b.unit==u[0]&&b.start==7&&b.n==7&&b.reason=='Maintenance')],
- ['Settle fees & check in','Account 7101 • Post the $245 fee payment in 13 (P). Check in #4001 with C in arrivals.',13,!owners[0].balance&&r(4001).in]
- ]}
-function free(u,a,n,skip){return db().units.includes(+u)&&!db().blocks.some(b=>b.unit==u&&a<b.start+b.n&&a+n>b.start)&&!db().res.some(x=>x!==skip&&x.rooms.some((v,i)=>v==u&&i+x.start>=a&&i+x.start<a+n))}
-function status(x){return x.in?'IN HOUSE':x.rooms.some((u,i)=>!free(u,x.start+i,1,x))?'CONFLICT':new Set(x.rooms).size>1?'SPLIT':'BOOKED'}
-function beep(hz=680){if(!sound)return;audio??=new AudioContext();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=hz;g.gain.value=.045;o.connect(g).connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.075);o.stop(audio.currentTime+.08)}
-$('#sound').onclick=()=>{sound=!sound;$('#sound').innerText='♪ Sound '+(sound?'on':'off');beep()}
+</script>
+<script>
+/* Store long careers in IndexedDB; small-save fallback for restrictive browsers. */
+(function(root){
+ 'use strict';
+ const KEY='ts9900CareerV3',DB='ts9900CareerStoreV1',STORE='saves';
+ let dbPromise;
+ function open(){
+  if(dbPromise)return dbPromise;
+  dbPromise=new Promise(resolve=>{
+   try{
+    if(!root.indexedDB){resolve(null);return}
+    let done=false;const finish=v=>{if(!done){done=true;clearTimeout(timer);resolve(v)}};
+    const timer=setTimeout(()=>finish(null),2500);
+    const req=root.indexedDB.open(DB,1);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE)};
+    req.onsuccess=()=>{if(done){req.result.close();return}finish(req.result)};
+    req.onerror=()=>finish(null);req.onblocked=()=>finish(null);
+   }catch{resolve(null)}
+  });return dbPromise
+ }
+ function fallbackRead(){try{return root.localStorage.getItem(KEY)}catch{return null}}
+ async function read(){
+  const db=await open();if(!db)return fallbackRead();
+  return new Promise(resolve=>{try{const tx=db.transaction(STORE,'readonly'),r=tx.objectStore(STORE).get('active');r.onsuccess=()=>resolve(r.result??fallbackRead());r.onerror=()=>resolve(fallbackRead());tx.onabort=()=>resolve(fallbackRead())}catch{resolve(fallbackRead())}})
+ }
+ async function write(raw){
+  const db=await open();
+  if(db){
+   const ok=await new Promise(resolve=>{try{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(raw,'active');tx.oncomplete=()=>resolve(true);tx.onerror=()=>resolve(false);tx.onabort=()=>resolve(false)}catch{resolve(false)}});
+   if(ok){try{root.localStorage.removeItem(KEY)}catch{}return {ok:true,backend:'indexedDB'}}
+   // Never advertise a stale local save as durable if a newer IDB transaction failed.
+   return {ok:false,backend:'indexedDB'};
+  }
+  try{root.localStorage.setItem(KEY,raw);return {ok:true,backend:'localStorage'}}catch{return {ok:false,backend:'session'}}
+ }
+ root.CareerStorage={read,write};
+})(globalThis);
+
+</script>
+<script>
+'use strict';
+const E=TS9900,SAVE='ts9900CareerV3',resorts=Object.fromEntries(E.RESORTS.map(p=>[p.code,p.name]));
+let state, page=0,stack=[],ctx={},sound=false,audio, msg='',dirty=true,saveEnabled=!globalThis.CareerStorage,saveSequence=0;
+try{state=E.load(localStorage.getItem(SAVE))}catch{}if(!state)state=E.newGame();
+const db=()=>E.prop(state,state.code),start=()=>E.start(state),date=E.date,esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+const val=k=>$('#'+k)?.value.trim()||'',money=v=>'$'+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const titles=['Main Front Desk Menu','Search by reservation number','New reservation','Exchange inbound','Change reservation','Availability search','Room blocking','Room assignments','Arrivals list','In-house guests','Reservation register','Shift log','Account directory','Owner master record','Rental agreements','Shift report','Keyboard help','New career','Reservation detail','Owner name search','Update contact','Account notes','Owner history','Post payment','Rental agreement','Edit reservation','Move room nights','Change room block','Change resort','Company statistics','Cancel reservation','Close company week','Historical reservations','52-week resort calendar','Extend reservationist career','Exchange reports','Fax entry','Resort guide','Reservation history','Deed transfer'];
+const btn=(s,a,cl='link')=>'<button type="button" class="'+cl+'" onclick="'+a+'">'+s+'</button>';
+const inp=(k,v='',n=12,m=n)=>'<input '+(['unit','nights','from','to','owner'].includes(k)?'inputmode="numeric" ':k==='amount'?'inputmode="decimal" ':'')+'autocomplete="off" aria-label="'+esc(k)+'" id="'+esc(k)+'" maxlength="'+m+'" style="width:'+n+'ch" value="'+esc(v)+'">';
+const field=(l,k,v,n,m)=>'<div class="line"><label class="field" for="'+k+'">'+esc(l)+'</label>'+inp(k,v,n,m)+'</div>';
+const table=(head,rows)=>'<div class="wide"><table><thead><tr>'+head.split('|').map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const sel=(id,values,v)=>'<select aria-label="'+esc(id)+'" id="'+id+'">'+values.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>';
+const codes=(s,fn='window.action')=>s.split(' ').map(x=>btn(x,fn+"('"+x[0]+"')")).join(' &nbsp; ');
+const activeRes=()=>db().res.filter(E.current);
+const findDate=(str)=>Array.from({length:E.HORIZON},(_,i)=>start()+i).find(i=>date(i)===str)??-1;
+const done=j=>state.finished||E.jobDone(db(),j);
+function beep(hz=680){if(!sound)return;try{audio??=new AudioContext();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=hz;g.gain.value=.045;o.connect(g).connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.075);o.stop(audio.currentTime+.08)}catch{}}
+$('#sound').onclick=()=>{sound=!sound;$('#sound').innerText='♪ Sound '+(sound?'on':'off');beep()};
 function go(p,c={}){if(p===0)stack=[];else stack.push([page,ctx]);page=p;ctx=c;msg='';render()}
 function back(){[page,ctx]=stack.pop()||[0,{}];msg='';render()}
-function fail(s){beep(160);$('#msg').innerHTML='<mark>'+esc(s)+'</mark>'}
-function save(s,p=0,c={}){let d=db();stack=[];page=0;ctx={};d.actions++;d.log.unshift(s);beep(950);go(p,c);$('#msg').textContent=s}
-function job(i){let j=jobs()[i];go(j[2],{job:i,id:i==2?4004:undefined,owner:i==5?7101:undefined})}
-const btn=(s,a,cl='link')=>'<button type="button" class="'+cl+'" onclick="'+a+'">'+s+'</button>'
-const inp=(k,v='',n=12,m=n)=>'<input autocomplete="off" aria-label="'+k+'" id="'+k+'" maxlength="'+m+'" style="width:'+n+'ch" value="'+esc(v)+'">'
-const field=(l,k,v,n,m)=>'<div class="line"><label class="field" for="'+k+'">'+l+'</label>'+inp(k,v,n,m)+'</div>'
-const table=(head,rows)=>'<div class="wide"><table><tr>'+head.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table></div>'
-const sel=(id,values,v)=>'<select aria-label="'+id+'" id="'+id+'">'+values.map(x=>'<option '+(x===v?'selected':'')+'>'+x+'</option>').join('')+'</select>'
+function fail(s){beep(160);$('#msg').innerHTML='<mark>'+esc(s)+'</mark>';globalThis.onTerminalError?.(s)}
+function commit(result,p=0,c={},message='Transaction saved.'){if(!result.ok)return fail(result.message);dirty=true;beep(950);stack=[];page=p;ctx=c;msg=message;render()}
+function change(k){if(!E.active(state).some(p=>p.code===k))return fail('Unknown or locked resort. Use F3 for available desks.');state.code=k;dirty=true;go(0)}
+function resort(){let k=val('cmd').toUpperCase();if((page===0||page===28)&&k)change(k);else go(28)}
+function job(i){let j=db().jobs[i];if(!j)return;if(j.page===35)return go(36,{id:j.data.r,job:i});let c={job:i};if([1,4].includes(j.page))c.lookup=j.data.r;go(j.page,c)}
+function persist(){
+ if(!saveEnabled){$('#saved').textContent='Opening saved career…';return}
+ if(!dirty)return;dirty=false;
+ const raw=E.snapshot(state),id=++saveSequence;
+ if(globalThis.CareerStorage){
+  $('#saved').textContent='Saving career…';
+  CareerStorage.write(raw).then(result=>{if(id===saveSequence)$('#saved').textContent=result.ok?(result.backend==='indexedDB'?'Career saved on device':'Career saved locally'):'Session only — export a backup.'}).catch(()=>{if(id===saveSequence)$('#saved').textContent='Session only — export a backup.'});
+ }else{try{localStorage.setItem(SAVE,raw);$('#saved').textContent='Connected / Career saved locally'}catch{$('#saved').textContent='Session only — storage unavailable'}}
+}
 function render(){
- let d=db(),o=d.owners.find(x=>x.id==ctx.owner),r=d.res.find(x=>x.id==ctx.id),js=jobs(),score=js.filter(x=>x[3]).length,i=ctx.job??js.findIndex(x=>!x[3]),html='',extra='',prompt='',focus='',a=ctx.a??0
- try{localStorage.ts9900v1=JSON.stringify(state);$('#saved').textContent='Connected  /  Saved locally'}catch{$('#saved').textContent='Session only'}
- $('aside').innerHTML='<div class="row"><h2>Shift log</h2><small class="stamp">SHIFT '+String(state.day+1).padStart(2,'0')+'</small></div><div class="progress">'+js.map(j=>'<i class="'+(j[3]?'yes':'')+'"></i>').join('')+'</div><div class="row"><small>'+resorts[state.code].toUpperCase()+'</small><small>'+score+' / 6 DONE</small></div>'+js.map((j,k)=>btn(j[0],'job('+k+')','job '+(j[3]?'done':''))).join('')+'<div class="memo"><small>'+(i<0?'ALL CLEAR':'DESK NOTE  /  '+(i+1))+'</small>'+esc(js[i]?.[1]||'Everything balances. Close this shift to start the next week.')+'</div>'+btn(score==6?'Close shift':'View shift report','go(15)','next')
- let ownerLine=o?'<h3>'+o.id+' &nbsp; '+esc(o.name)+'</h3>':''
- let dates=(start=0,n=7,u='')=>field('Arrival MM/DD/YY','arrival',date(start),8)+field('Nights','nights',n,2)+field('Unit','unit',u,3)
- let codes=(s,fn='action')=>s.split(' ').map(x=>btn(x,fn+"('"+x[0]+"')")).join(' &nbsp; ')
+ const d=db(),a=ctx.a??start(),o=E.ownerBy(d,ctx.owner),r=E.byId(d,ctx.id),js=d.jobs,score=js.filter(done).length,ready=E.readiness(state);
+ const i=ctx.job??js.findIndex(j=>!done(j)),j=js[i],stat=state.stats;
+ const occupied=stat.capacity?Math.round(100*stat.occupied/stat.capacity):0;
+ const totalCases=ready.desks.reduce((n,x)=>n+x.total,0),cleared=ready.desks.reduce((n,x)=>n+x.done,0);
+ persist();
+ $('aside').innerHTML='<div class="row"><h2>Shift log</h2><small class="stamp">Y'+E.year(state)+' · WK '+String(E.weekOfYear(state)).padStart(2,'0')+'</small></div><div class="progress">'+js.map(j=>'<i class="'+(done(j)?'yes':'')+'"></i>').join('')+'</div><div class="row"><small>'+resorts[state.code].toUpperCase()+'</small><small>'+score+' / '+js.length+' DONE</small></div>'+js.map((j,k)=>btn(esc(j.label),'job('+k+')','job '+(done(j)?'done':''))).join('')+'<div class="memo"><small>'+(j?'DESK NOTE / '+(i+1):'DESK CLEAR')+'</small>'+esc(state.finished?(state.careerYears<E.CAREER_YEARS?'Career milestone complete. Review company results or extend your career.':'Ten-year career complete. Review company results.'):j?E.jobMemo(d,j):'Check other resorts and review the company shift report.')+'</div><div class="deskstatus"><small>COMPANY DESKS • '+cleared+' / '+totalCases+'</small><br>'+ready.desks.map(x=>'<div class="row">'+btn(esc(x.code+' '+resorts[x.code]),"change('"+x.code+"')",x.code===state.code?'active':'')+'<span>'+x.done+'/'+x.total+(x.conflicts?' !':'')+'</span></div>').join('')+'</div>'+btn(state.finished?'Career results':ready.ready?'Close company week':'View shift report',state.finished?'go(29)':'go(15)','next');
+ let html='',prompt='',focus='',cmdValue='';
+ const dates=(day=start(),n=7,u='')=>field('Arrival MM/DD/YY','arrival',date(day),8)+field('Nights','nights',n,2)+field('Unit','unit',u,3);
+ const ownerLine=o?'<h3>'+o.id+' &nbsp; '+esc(o.name)+'</h3>':'';
+ const lookupList=()=>table('Account|Name|Balance|Rental',d.owners.filter(x=>x.name.toLowerCase().includes((ctx.q||'').toLowerCase())).map(x=>[btn(x.id,'go('+(page===14&&!x.successor?24:13)+',{owner:'+x.id+'})'),esc(x.name)+(x.successor?' (FORMER)':''),money(x.balance),(x.agreement==="Active"?"R":"")].map(cell=>x.successor?'<span class="former">'+cell+'</span>':cell)));
+ const resTable=(list,opts=true)=>table((opts?'Opt|':'')+'Res #|Unit|Guest / Owner|Type|Arrival|Nts|Status',list.map(x=>[...(opts?['<input aria-label="Action '+x.id+'" class="opt" data-id="'+x.id+'" maxlength="1" style="width:2ch">']:[]),btn(x.id,'go(18,{id:'+x.id+'})'),x.rooms[0],esc(x.name),esc(x.type),date(x.start),x.rooms.length,E.status(d,x)==='CONFLICT'?'<mark>CONFLICT</mark>':esc(E.status(d,x))]));
  switch(page){
  case 0:
- html='<div class="menu">'+[['RESERVATIONS',1,2,3,4],['INVENTORY',5,6,7],['FRONT DESK',8,9,10,11],['OWNER SERVICES',12,13,14,15]].map(([l,...ids])=>'<div><h3>'+l+'</h3>'+ids.map(n=>btn('<span class="num">'+String(n).padStart(2,'0')+'</span>'+titles[n],'go('+n+')','')).join('')+'</div>').join('')+'</div>'
- prompt='Selection or command';break
- case 1:case 4:prompt='Reservation number';break
- case 2:case 3:case 25:
- html=field('Guest (Last, First)','guest',r?.name??(ctx.job==3?d.names[7]:''),26)+(r?.owner?'Owner #'+r.owner:'<label class="field">Stay type</label>'+sel('type',page==3?['RCI','II']:['Rental','RCI','II'],r?.type)) + dates(r?.start,r?.rooms.length,r?.rooms[0])+'<br>Enter = Save entire stay &nbsp; '+btn('Check availability','go(5)');break
- case 5:case 7:
- if(page==5)html=field('Start MM/DD/YY','arrival',date(a),8)+field('Nights','nights',ctx.n||7,2)+'Enter = Search &nbsp; '+btn('New rental','go(2)')+' &nbsp; '+btn('New inbound','go(3)')
- else html='Select a reservation number to reassign its room nights.'
- html+=table('Unit|'+Array.from({length:7},(_,j)=>date(a+j).slice(0,5)).join('|')+(page==5?'|Free':''),d.units.map(u=>[u,...Array.from({length:7},(_,j)=>{
- let list=d.res.filter(x=>x.rooms[a+j-x.start]==u);return list.length>1?'<mark>!!</mark>':list.length?btn(list[0].id,'go(26,{id:'+list[0].id+'})'):free(u,a+j,1)?' · ':'<strong>BLK</strong>'}),...(page==5?[free(u,a,ctx.n||7)?'YES':'—']:[])]))
- html+='<b>· Open &nbsp; !! Overbook &nbsp; BLK Blocked</b> &nbsp; '+btn(a?'First week':'Next week','ctx.a='+(a?0:7)+';render()')+'<br>'+d.res.map(x=>btn(x.id,'go(26,{id:'+x.id+'})')+' '+esc(x.name.split(',')[0])).join(' &nbsp; ')
- if(page==7)prompt='Move reservation';break
- case 6:
- html=table('Unit|From|Nights|Reason|Action',d.blocks.map((b,k)=>[b.unit,date(b.start),b.n,b.reason,btn('Release','go(27,{index:'+k+'})')]))+'<h3>NEW BLOCK</h3>'+dates()+'<label class="field">Reason</label>'+sel('reason',['Maintenance','Owner hold'])+'<br>Enter = Block room';break
- case 8:case 9:case 10:
- if(page==8)html='Arrival '+inp('arrival',date(a),8)+' &nbsp; Status '+sel('filter',['ALL','BOOKED','CONFLICT','IN HOUSE','SPLIT'],ctx.filter)+' &nbsp; <button>Apply</button><br><br>'
- html+='<b>2=Edit &nbsp; 5=Display &nbsp; C=Check-in &nbsp; M=Move</b>'
- let list=d.res.filter(x=>page==10||(page==9?x.in:x.start==a&&(!ctx.filter||ctx.filter=='ALL'||ctx.filter==status(x))))
- html+=table('Opt|Res #|Unit|Guest / Owner|Type|Nts|Status',list.map(x=>['<input aria-label="Action '+x.id+'" class="opt" data-id="'+x.id+'" maxlength="1" style="width:2ch">',btn(x.id,'go(18,{id:'+x.id+'})'),x.rooms[0],esc(x.name),x.type,x.rooms.length,status(x)=='CONFLICT'?'<mark>CONFLICT</mark>':status(x)]))
- if(!list.length)html+='No matching stays.';else focus='.opt';break
- case 11:html=js.map((x,k)=>'<p>'+btn((x[3]?'[X] ':'[ ] ')+x[0],'job('+k+')')+'<br>'+esc(x[1])+'</p><br>').join('');break
- case 13:if(!o){prompt='Owner account #';html='Press F2 to find an owner by name.';break}
- html=ownerLine+'<b>Mailing address &nbsp;</b>'+esc(o.address)+'<br><b>Phone &nbsp;</b>'+esc(o.phone)+'<br><b>Maintenance fees &nbsp;</b>$'+o.balance.toFixed(2)+(o.balance?' <mark>DELINQUENT</mark>':' CURRENT')+'<br><br>'+codes('N=Notes O=History A=Availability P=Payment')+table('Opt|Unit|Interval|Week|Agreement',[[inp('cmd','',2,1),o.unit,'Deeded','27',btn(o.agreement,'go(24,{owner:'+o.id+'})')]])
- break
- case 12:case 14:case 19:
- html='Name '+inp('query',ctx.q||'',24)+' &nbsp; <button>Search</button>'+table('Account|Name|Balance|Rental',d.owners.filter(x=>x.name.toLowerCase().includes((ctx.q||'').toLowerCase())).map(x=>[btn(x.id,'go('+(page==14?24:13)+',{owner:'+x.id+'})'),esc(x.name),'$'+x.balance, x.agreement]))
- prompt='Select account';focus='#query';break
- case 15:
- html='<h3>'+score+'/6 TASKS COMPLETE</h3>Transactions &nbsp; '+d.actions+'<br>Company points &nbsp; '+(state.total+score*100)+'<br><br>'+d.log.slice(0,9).map(esc).join('<br>')+'<br><br>'+(score==6?'Enter = Close week and start another shift at this resort. This resets all three practice desks.':'F4 = Return to desk');break
- case 16:html='Type a menu number and press Enter, or click any menu item.<br><br>Start with 7. Numbers in the grid are reservations. Each column is one night. Select a number to move all or part of that stay.<br><br>In 8, tab to a row, type C and press Enter to check in. In 13, press F2 to search by name. Blank search lists all owners.<br><br>Type PAL, BAY or DUN at the main prompt and press F3. Each office has its own practice week.<br><br>Each solved item earns 100 points. Take your time.';break
- case 17:html='<mark>Restart this desk and lose its changes?</mark><br>Enter = Restart &nbsp; F12 = Cancel';break
- case 18:case 26:
- html='<h3>#'+r.id+' &nbsp; '+esc(r.name)+' &nbsp; '+status(r)+'</h3>'+r.type+' &nbsp; '+date(r.start)+' – '+date(r.start+r.rooms.length)+' &nbsp; '+r.rooms.length+' nights<br><br>'+r.rooms.map((u,i)=>date(r.start+i).slice(0,5)+' '+u).join(' &nbsp; ')+'<br><br>'
- if(page==26)html+=field('New unit','unit','',3)+field('From night','from',1,2)+field('Through night','to',r.rooms.length,2)+'Enter = Move nights'
- else{html+=codes('2=Edit C=Check-in M=Move');prompt='Action'}break
- case 20:html=field('Name','name',o.name,26)+field('Address','address',o.address,40)+field('Phone','phone',o.phone,18);break
- case 21:html=ownerLine+o.notes.map(esc).join('<br>')+field('Add note','note','',44,120);break
- case 22:html=ownerLine+o.history.map(esc).join('<br>');break
- case 23:html=ownerLine+'Fees due $'+o.balance.toFixed(2)+field('Payment $','amount',o.balance,8)+'Enter = Post simulated payment';break
- case 24:html=ownerLine+'Rental agreement &nbsp; '+sel('agreement',['Active','Inactive'],o.agreement)+'<br>Enter = Save';break
- case 27:html='Release block on unit '+d.blocks[ctx.index].unit+'?<br>Enter = Confirm';break
- case 28:html=Object.entries(resorts).map(([k,v])=>btn(k+' — '+v,"change('"+k+"')")).join('<br>');prompt='Resort code'
+ html='<div class="summary">'+E.label(state)+' / 52 · '+(2000+E.year(state))+' &nbsp; '+(state.finished?'CAREER MILESTONE COMPLETE':E.rank(state).toUpperCase())+' &nbsp; | &nbsp; '+ready.desks.length+' RESORTS</div><div class="menu">'+[['RESERVATIONS',1,2,3,4],['INVENTORY',5,6,7],['FRONT DESK',8,9,10,11],['OWNER SERVICES',12,13,14,15]].map(([l,...ids])=>'<div><h3>'+l+'</h3>'+ids.map(n=>btn('<span class="num">'+String(n).padStart(2,'0')+'</span>'+titles[n],'go('+n+')','')).join('')+'</div>').join('')+'</div><div class="line">'+btn('Resort guide (RG)','go(37)')+' &nbsp; '+btn('Exchange faxes (FX)','go(35)')+' &nbsp; '+btn('Company statistics (ST)','go(29)')+' &nbsp; '+btn('Archive (AR)','go(32)')+' &nbsp; '+btn('52-week calendar (WK)','go(33)')+'</div>';prompt='Selection or command';break;
+ case 1:case 4:prompt='Reservation number';cmdValue=ctx.lookup||'';html='<p class="meta">Enter the reservation number, or '+btn('open register','go(10)')+'.</p>';break;
+ case 2:case 3:case 25:{
+ if(page===25&&!r){html='Reservation not found.';break}
+ const types=page===3?['RCI','II']:['Rental','Owner','RCI','II'];
+ html=field('Guest (Last, First)','guest',r?.name??(j?.type==='inbound'?j.data.name:''),28,80);
+ if(r){html+='<div class="line"><label class="field">Stay type</label>'+esc(r.type)+(r.owner?' / '+r.owner:'')+'</div>'}
+ else{html+='<div class="line"><label class="field">Stay type</label>'+sel('type',types,page===3?(j?.data.type||'RCI'):j?.type==='owner'?'Owner':'Rental')+'</div>';if(page===2)html+=field('Owner account #','owner','',10)}
+ if((page===2||r?.type==='Rental'))html+='<div class="line"><label class="field" for="rateCode">Rental rate</label>'+sel('rateCode',E.codes,r?.rateCode||'RR')+' '+btn('Rate guide','openGuide()')+'</div>';
+ if(page===3)html=btn('Weekly exchange reports (FX)','go(35)')+'<br>'+html;html+=dates(r?.start??start(),r?.rooms.length??7,r?.rooms[0]??'')+'<br>Enter = Save entire stay &nbsp; '+btn('Check availability','go(5)');break;
  }
- let clock=480+d.actions*4
- extra=page==13?btn('F2 Name search','go(19)','')+(o?btn('F6 Edit contact','go(20,{owner:'+o.id+'})',''):''):''
- $('#crt').innerHTML='<div class="bar"><div>SYS 9900<br>RESORT: <strong>'+state.code+'</strong></div><h2>'+(titles[page]||'Change resort').toUpperCase()+'</h2><div>'+date(0)+'<br>'+String(Math.floor(clock/60)%12||12).padStart(2,'0')+':'+String(clock%60).padStart(2,'0')+(clock%1440>=720?" PM":" AM")+"</div></div><form>"+html+(prompt?'<div class="line"><label for="cmd">'+prompt+' ===> </label><input id="cmd" aria-label="'+prompt+'" placeholder=" " autocomplete="off"></div>':'')+'<div id="msg" role="status"></div><footer><button><span>Enter</span> Submit</button>'+extra+btn('F3 Resort','resort()','')+btn('F4 Back','back()','')+btn('F12 Cancel','go(0)','')+'</footer></form>'
- $('form').onsubmit=e=>{e.preventDefault();submit()}
- let el=$(focus||'#cmd')||$('form input,form select')
- if(el&&innerWidth>650){el.focus({preventScroll:true});el.select?.()}
+ case 5:case 7:{
+ if(page===5)html=field('Start MM/DD/YY','arrival',date(a),8)+field('Nights','nights',ctx.n||7,2)+'Enter = Search &nbsp; '+btn('New rental','go(2)')+' &nbsp; '+btn('New inbound','go(3)');
+ else html='Enter a reservation number or select an occupied night to reassign room nights.';
+ html+=table('Unit|'+Array.from({length:7},(_,k)=>date(a+k).slice(0,5)).join('|')+(page===5?'|Free':''),d.units.map(u=>[u,...Array.from({length:7},(_,k)=>{
+ const list=activeRes().filter(x=>x.rooms[a+k-x.start]===u);
+ return list.length>1?'<mark title="Overbook: '+list.map(x=>x.id).join(', ')+'">!!</mark>':list.length?btn(list[0].id,'go(26,{id:'+list[0].id+'})'):E.free(d,u,a+k,1)?' · ':'<strong>BLK</strong>';
+ }),...(page===5?[E.free(d,u,a,ctx.n||7)?'YES':'—']:[])]));
+ html+='<b>· Open &nbsp; !! Overbook &nbsp; BLK Blocked</b> &nbsp; '+(a>start()?btn('Prev 7','gridStep(-7)'):'')+' &nbsp; '+(a<start()+E.HORIZON-7?btn('Next 7','gridStep(7)'):'')+'<br>'+activeRes().filter(x=>x.start<a+7&&x.start+x.rooms.length>a).map(x=>btn(x.id,'go(26,{id:'+x.id+'})')+' '+esc(x.name.split(',')[0])).join(' &nbsp; ');
+ if(page===7)prompt='Move reservation';break;
+ }
+ case 6:html=(E.guide(d).blocks?'Owner holds permitted.':'No owner holds. Maintenance only.')+table('Block #|Unit|From|Nights|Reason|Action',d.blocks.filter(b=>b.start+b.n>start()).map(b=>[b.id,b.unit,date(b.start),b.n,esc(b.reason),btn('Release','go(27,{index:'+b.id+'})')]))+'<h3>NEW BLOCK</h3>'+dates()+'<div class="line"><label class="field">Reason</label>'+sel('reason',E.guide(d).blocks?['Maintenance','Owner hold']:['Maintenance'])+'</div>Enter = Block room (leave release command blank)';prompt='Release block #';focus='#arrival';break;
+ case 8:case 9:case 10:{
+ if(page===8)html='Arrival '+inp('arrival',date(a),8)+' &nbsp; Status '+sel('filter',['ALL','BOOKED','CONFLICT','IN HOUSE','SPLIT'],ctx.filter)+' &nbsp; <button type="submit">Apply</button><br><br>';
+ html+='<b>2=Edit &nbsp; 5=Display &nbsp; C=Check-in &nbsp; M=Move &nbsp; X=Cancel</b>';
+ let list=activeRes().filter(x=>page===10||(page===9?x.in:x.start===a&&(!ctx.filter||ctx.filter==='ALL'||ctx.filter===E.status(d,x))));
+ html+=resTable(list);if(!list.length)html+='No matching stays.';else focus='.opt';
+ if(page===10)html+=btn('Historical reservations','go(32)');break;
+ }
+ case 11:html=js.map((x,k)=>'<p>'+btn((done(x)?'[X] ':'[ ] ')+esc(x.label),'job('+k+')')+'<br>'+esc(E.jobMemo(d,x))+'</p><br>').join('');break;
+ case 13:
+ if(!o){prompt='Owner account #';html='Enter the account number directly, or press F2 to find an owner by name.';break}
+ const links=(o.previous?btn('From #'+o.previous,'go(13,{owner:'+o.previous+'})')+' ':'')+(o.successor?btn('To #'+o.successor,'go(13,{owner:'+o.successor+'})'):'');
+ const t=E.deed(d,o),rental=o.agreement==='Active'?'R':'&nbsp;';
+ const line=(label,value)=>'<div><span>'+label+'</span> <b>'+value+'</b></div>';
+ const escrow=o.escrow??(o.previous&&o.id!==7102?null:350+o.id%19*25);
+ html=(o.successor?'<mark>FORMER OWNER / READ ONLY</mark> ':'')+links+
+ '<div class="master"><div><strong>OWNER FILE</strong>'+line('ACCT',o.id)+
+ '<p>'+esc(o.name)+'<br>'+esc(o.address)+'<br>'+esc(o.phone)+'</p>'+
+ line('BALANCE',money(o.balance))+(o.successor?'CLOSED':o.balance?'<mark>DUE</mark>':'CURRENT')+
+ line('ESCROW PAID',escrow===null?'—':money(escrow))+'</div>'+
+ '<div><strong>DEED / '+d.code+'</strong>'+line('ROOM',o.unit)+line('WEEK',String(o.week).padStart(2,'0'))+
+ line('USE',esc(t.kind))+line('CYCLE',t.kind==='Semi-annual'?t.parity:'Annual')+line('SEASON',esc(t.season))+
+ line('ANNUAL',o.successor?'—':money(E.assessment(d,o)))+
+ line('RENTAL',o.successor?'['+rental+']':btn('['+rental+']','go(24,{owner:'+o.id+'})'))+'</div></div>'+
+ (t.kind==='Float'?'Room and week identify the deed. Float within '+esc(t.season)+'.<br>':t.kind==='Semi-annual'?'50% assessment every year.<br>':'')+
+ d.res.filter(x=>(x.owner===o.id||x.depositor===o.id)&&E.current(x)).map(x=>btn('#'+x.id+' '+esc(x.type)+' '+date(x.start),'go(18,{id:'+x.id+'})')).join(' ')+
+ '<p>'+codes(o.successor?'H=Reservations O=History N=Notes':'N=Notes O=History H=Reservations A=Availability P=Payment R=Rental D=Deed')+'</p>';
+ prompt='Action / account #';break;
+ case 12:case 14:case 19:
+ html='Name '+inp('query',ctx.q||'',26,80)+' &nbsp; <button type="submit">Search</button>'+lookupList();prompt='Select account';focus=ctx.q?'#cmd':'#query';break;
+ case 15:
+ html='<h3>COMPANY '+E.label(state)+' / '+E.WEEKS+'</h3>'+table('Desk|Cases|Conflicts|Status',ready.desks.map(x=>[btn(x.code,"change('"+x.code+"')"),x.done+'/'+x.total,x.conflicts,x.done===x.total&&!x.conflicts?'CLEAR':'OPEN']))+'<b>Current desk transactions</b> '+d.actions+'<br><b>Banked company points</b> '+stat.points+'<br><br>'+d.log.slice(0,8).map(esc).join('<br>')+'<br><br>'+(state.finished?'Career milestone complete. '+btn('View results','go(29)'):ready.ready?'Enter = Review and close the company week.':'Clear all open desk cases and conflicts before closing. Use F3 or select a desk.');break;
+ case 16:html='<h3>KEYBOARD WORKFLOW</h3>RG opens the resort guide and rate sheet. FX opens owner reports and inbound faxes. Change RT to EV on the owner report. Next shift, enter EX and transcribe the fax. Option 4 also opens the record by number.<br><br>WK lists Red, White and Blue weeks by resort. Book fixed owners in their deeded unit and week, semi-annual owners in their odd or even year, and float owners once per year in their season.<br><br>Type a menu number then Enter. F3 changes resort (or type its code at the main command). F4 goes back; F12 returns to main. Tab between fields.<br><br>13: enter an owner account number directly or press F2 for a name search. Type surname and Enter, then enter the account number in Select account. N notes, O history, P payment, R rental agreement, F6 contact.<br><br>7: select a reservation number, specify new unit and from/through night numbers. 5 searches a rolling 52-week calendar. 6 adds/releases blocks. 8 arrivals: C check-in, 2 edit, 5 display, M move, X cancel.<br><br>Read the shift log for each desk. Menu 15 closes the company week after ALL active resorts clear their work. New resorts join in weeks 3, 5 and 7. Reservations, blocks, owner records and totals persist. The career can span up to ten years of 52 weeks each. Choose a shorter career when starting a new one, then extend at a milestone if desired. ST opens company stats; AR opens archive; WK opens the 52-week calendar.<br><br>All data and money are fictional. No network or real processing.';break;
+ case 17:html='<mark>Start a new career?</mark><br>This replaces this browser’s career save. Export a backup in Terminal settings first if needed. The earlier campaign uses separate storage.<div class="line"><label class="field" for="careerYears">Career length</label><select id="careerYears">'+Array.from({length:E.CAREER_YEARS},(_,i)=>'<option value="'+(i+1)+'" '+(i+1===E.CAREER_YEARS?'selected':'')+'>'+(i+1)+' year'+(i?'s':'')+'</option>').join('')+'</select></div><br>Enter = Confirm &nbsp; F12 = Cancel';break;
+ case 18:case 26:
+ if(!r){html='Reservation not found.';break}
+ html='<h3>#'+r.id+' &nbsp; '+esc(r.name)+' &nbsp; '+esc(E.status(d,r))+'</h3>'+esc(r.type)+' &nbsp; '+date(r.start)+' – '+date(r.start+r.rooms.length)+' &nbsp; '+r.rooms.length+' nights'+(r.owner?' / Owner '+r.owner:'')+'<br><br>'+r.rooms.map((u,k)=>date(r.start+k).slice(0,5)+' '+u).join(' &nbsp; ')+'<br><br>';
+ if(r.type==='Rental')html+='Rate '+(r.rateCode||'RR')+' / '+money(E.rate(d,r.rateCode))+' nightly / '+money(E.rate(d,r.rateCode)*r.rooms.length)+' total<br>';
+ if(r.depositor)html+='Agency '+esc(r.agency)+' / owner '+r.depositor+(r.ref?'<br>Confirmation '+esc(r.ref)+' / '+esc(r.phone)+' / party '+r.party:'')+'<br>';
+ if(page===26){html+=field('New unit','unit','',3)+field('From night','from',1,2)+field('Through night','to',r.rooms.length,2)+'Enter = Move nights'}
+ else if(E.current(r)){html+=codes('2=Edit C=Check-in M=Move X=Cancel');prompt='Action'}else html+='Historical record — read only.';break;
+ case 20:if(o)html=field('Name','name',o.name,26,80)+field('Address','address',o.address,35,120)+field('Phone','phone',o.phone,18,25);break;
+ case 38:if(o){
+ const rows=d.res.filter(r=>r.owner===o.id||r.depositor===o.id).sort((a,b)=>b.start-a.start).map(r=>['#'+r.id+'  '+date(r.start)+'–'+date(r.start+r.rooms.length)+'  '+r.type,(r.agency||'Rm '+[...new Set(r.rooms)].join('/'))+' / '+r.name+' / '+E.status(d,r)]);
+ rows.push(...(o.paperStays||[]));
+ html=ownerLine+(rows.map(([a,b])=>'<div class="audit">'+esc(a)+'<br>'+esc(b)+'</div>').join('')||'No reservations on this account.');
+ }break;
+ case 39:if(o)html=ownerLine+esc(E.rights(d,o))+'<br>Transfer closes this file and creates a new owner account. Clear dues and open stays first.'+field('Buyer name','buyer','',25,80)+field('Address','address','',26,120)+field('Phone','phone','',16,25)+field('Escrow paid $','escrow','',10)+field('Type DEED','approve','',4)+'Enter = Post transfer / F4 = Cancel';break;
+ case 21:if(o)html=ownerLine+o.notes.map(esc).join('<br>')+(o.successor?'':field('Add note','note','',40,180));break;
+ case 22:if(o)html=ownerLine+'<b>HISTORY / '+o.history.length+' ENTRIES</b><br>CALL Call center · RESORT Front desk · ACCT Accounting · SYS Automatic<hr>'+o.history.map(x=>'<div class="audit">'+esc(x)+'</div>').join('');break;
+ case 23:if(o)html=ownerLine+'Fees due '+money(o.balance)+field('Payment $','amount',o.balance,10)+'Enter = Post simulated payment';break;
+ case 24:if(o)html=ownerLine+field('Rental agreement','agreement',o.agreement==='Active'?'R':'',1)+'R = received / blank = off file<br>Enter = Save';break;
+ case 27:{const b=d.blocks.find(b=>b.id===ctx.index);html=b?'Release block on unit '+b.unit+' from '+date(b.start)+'?<br>Enter = Confirm':'Block not found.';break}
+ case 28:html=E.RESORTS.map(p=>p.week<=state.week?btn(p.code+' — '+esc(p.name),"change('"+p.code+"')"):'<span class="meta">'+p.code+' — '+esc(p.name)+' [Opens W'+p.week+']</span>').join('<br>');prompt='Resort code';break;
+ case 29:
+ html='<h3>'+(state.finished?'CAREER MILESTONE COMPLETE':'COMPANY LEDGER')+'</h3>'+table('Metric|Total to date',[
+ ['Weeks closed',state.history.length+' / '+E.careerLimit(state)],['Career year / week',E.year(state)+' / '+E.weekOfYear(state)],['Career rank',E.rank(state)],['Resorts open',E.active(state).length+' / '+E.RESORTS.length],['Owner deposits',Object.values(state.db).reduce((n,d)=>n+d.res.filter(r=>r.depositor&&r.type!=='RT').length,0)],['EX inbounds',Object.values(state.db).reduce((n,d)=>n+d.res.filter(r=>r.type==='EX').length,0)],['Cases credited',stat.completed],['Company points',stat.points.toLocaleString()],['Transactions',stat.actions],['Rental revenue (closed)',money(stat.rental)],['Assessments outstanding',money(Object.values(state.db).flatMap(d=>d.owners).reduce((n,o)=>n+o.balance,0))],['Fee collections',money(stat.fees)],['Operating expense (closed)',money(stat.cost)],['Net operating result',money(stat.rental+stat.fees-stat.cost)],['Occupancy (closed)',occupied+'% ('+stat.occupied+'/'+stat.capacity+' room nights)'],['Departures / cancellations',stat.departures+' / '+stat.cancellations]])+'<h3>PROPERTY PERFORMANCE</h3>'+table('Desk|Occupancy|Rentals|Fees|Cost',E.active(state).map(p=>{const x=E.prop(state,p.code);return [btn(p.code,"change('"+p.code+"')"),x.capacity?Math.round(100*x.occupied/x.capacity)+'%':'—',money(x.rental),money(x.fees),money(x.cost)]}))+'<h3>ANNUAL RESULTS</h3>'+table('Year|Weeks|Points|Occupancy|Rentals|Fees|Cost|Net',E.annualStats(state).map(w=>[w.year,w.weeks+'/52',w.points,w.capacity?Math.round(100*w.occupied/w.capacity)+'%':'—',money(w.rental),money(w.fees),money(w.cost),money(w.rental+w.fees-w.cost)]))+'<h3>RECENT WEEKS</h3>'+table('Year / week|Points|Occupancy|Rentals|Cost',state.history.slice(-13).map(w=>[w.year+' / '+w.weekOfYear,w.points,Math.round(100*w.occupied/w.capacity)+'%',money(w.rental),money(w.cost)]))+(state.finished&&state.careerYears<E.CAREER_YEARS?'<div class="line">'+btn('Continue into year '+(state.careerYears+1),'go(34)')+'</div>':'')+'<p class="meta">Simulated revenue is credited when a week closes; owner fee payments post immediately. Closed occupancy excludes blocked room nights.</p>';break;
+ case 30:html=r?'Cancel #'+r.id+' '+esc(r.name)+'? This retains the record in the archive.<br>Enter = Confirm &nbsp; F12 = Cancel':'Reservation not found.';break;
+ case 31:html='<h3>COMPANY '+E.label(state)+' — CLOSE</h3>All active desks are clear. Enter posts weekly operating results, processes departures, opens next scheduled cases, and preserves all records.<br><br>'+(state.week===E.careerLimit(state)?(state.careerYears<E.CAREER_YEARS?'This completes the career milestone. You may extend the career into another year.':'This completes your ten-year reservationist career.'):E.weekOfYear(state)===52?'This closes Year '+E.year(state)+'. Year '+(E.year(state)+1)+', Week 1 begins '+date(start()+7)+'.':'Next week starts '+date(start()+7)+'.')+'<br>Enter = Confirm &nbsp; F12 = Cancel';break;
+ case 32:{
+  const q=(ctx.q||'').toLowerCase(),list=d.res.filter(x=>!E.current(x)&&(!q||String(x.id).includes(q)||x.name.toLowerCase().includes(q))).reverse(),offset=Math.max(0,Math.min(ctx.offset||0,Math.max(0,list.length-1)));
+  html='<h3>DEPARTED / CANCELLED RESERVATIONS</h3>'+field('Find name or res #','archiveQuery',ctx.q||'',24,80)+'<button type="submit">Search</button><div class="line">Showing '+(list.length?offset+1:0)+'–'+Math.min(list.length,offset+40)+' of '+list.length+' &nbsp; '+(offset?btn('Previous','archivePage(-40)'):'')+' &nbsp; '+(offset+40<list.length?btn('Next','archivePage(40)'):'')+'</div>'+resTable(list.slice(offset,offset+40),false);break;
+ }
+ case 33:{
+  const y=ctx.year??E.year(state),base=(y-1)*E.WEEKS*7;
+  html='<h3>RESORT WEEK CALENDAR — YEAR '+y+'</h3><p class="meta">52 Saturday-to-Saturday resort weeks. Select an open week to view availability.</p><div class="line">'+(y>1?btn('Previous year','go(33,{year:'+(y-1)+'})'):'')+' &nbsp; '+(y<E.year(state)+1?btn('Next year','go(33,{year:'+(y+1)+'})'):'')+'</div>'+table('Week|Season|Arrival|Departure|Status',Array.from({length:E.WEEKS},(_,i)=>{const day=base+i*7;return [day>=start()&&day+7<=start()+E.HORIZON?btn(String(i+1).padStart(2,'0'),'go(5,{a:'+day+'})'):String(i+1).padStart(2,'0'),E.color(d,i+1),date(day),date(day+7),day===start()?'CURRENT':day<start()?'CLOSED':day+7<=start()+E.HORIZON?'BOOKING OPEN':'FUTURE']}));break;
+ }
+  case 37:{
+  const g=E.guide(d);
+  html='<h3>'+resorts[d.code].toUpperCase()+' / '+d.code+'</h3><b>ROOM BLOCKING</b><br>'+(g.blocks?'Owner holds permitted.':'No owner room holds. Unit assignments are internal.')+' Engineering blocks permitted.<br><br><b>OWNER USE</b><br>Annual assessment '+money(g.assessment)+'. Odd and even owners pay '+money(g.assessment/2)+' every year, including off years.<br>Book within '+g.window+' weeks including this week. Cancel or change dates at least '+g.notice+' days before arrival. Saturday check-in, seven nights.<br>Fixed: deeded unit and week. Semi-annual: deeded week in odd or even resort years. Float: one week per year in the assigned season.<br>'+btn('Week colors / WK','go(33)')+'<br><br><b>RENTAL RATES / NIGHT</b>'+table('Code|Discount|Night|7 nights',E.codes.map((c,i)=>[c,i?i*10+'%':'Rack',money(E.rate(d,c)),money(E.rate(d,c)*7)]))+'F4 = Return to desk';break;
+ }
+ case 35:{
+  const reports=js.filter(x=>['deposit','fax'].includes(x.type));
+  html='<h3>WEEKLY FAX LOG / '+state.code+'</h3>'+reports.map(x=>{
+   const rr=E.byId(d,x.data.r);
+   return '<p>'+btn('#'+rr.id+' '+esc(rr.agency)+' / '+x.label,'go(36,{id:'+rr.id+'})')+' '+(done(x)?'POSTED':'OPEN')+'</p>';
+  }).join('')+(reports.length?'':'No reports at this desk this week.')+'<br><b>Other desks</b>'+ready.desks.map(x=>{
+   const count=state.db[x.code].jobs.filter(t=>['deposit','fax'].includes(t.type)&&!E.jobDone(state.db[x.code],t)).length;
+   return count&&x.code!==state.code?'<p>'+btn(x.code+' / '+count+' open',"change('"+x.code+"');go(35)")+'</p>':'';
+  }).join('')+'<br>RT = owner reservation · EV = exchanged week awaiting guest · EX = confirmed inbound.';
+  prompt='Reservation number';break;
+ }
+ case 36:{
+  if(!r?.depositor){html='No report found.';break}
+  const f=r.fax,who=E.ownerBy(d,r.depositor);
+  html='<div class="faxpaper"><b>'+esc(r.agency)+' / '+(f?'INBOUND FAX':'OWNER EXCHANGE REPORT')+'</b><br>TO '+d.code+' &nbsp; '+date(start())+' &nbsp; PAGE 1/1<br>RES #'+r.id+' / UNIT '+r.rooms[0]+'<br>'+date(r.start)+' — '+date(r.start+7)+'<br>OWNER '+who.id+' '+esc(who.name)+'<br>'+esc(E.rights(d,who))+(f?'<hr>CONF '+esc(f.ref)+'<br>CHECK IN AS '+esc(f.name)+'<br>PHONE '+esc(f.phone)+' / PARTY '+f.party:'<hr>OWNER WEEK DEPOSITED<br>GUEST TO FOLLOW')+'</div>';
+  if(r.type==='EX'||(r.type==='EV'&&!f)){html+='<b>POSTED / '+r.type+'</b><br>'+btn('Return to fax log','go(35)');break}
+  html+='<h3>CHANGE RESERVATION #'+r.id+'</h3>'+field('Res type','rescode',r.type,2)+(f?field('Confirmation','ref','',16)+field('Check-in name','inname','',26,80)+field('Phone','inphone','',16)+field('Party size','party','',2):'')+'Enter = Post '+(f?'EV to EX':'RT to EV');break;
+ }
+ case 34:html='<h3>CONTINUE YOUR CAREER</h3>Open Year '+(state.careerYears+1)+' with all existing resorts, accounts, bookings and year-end records intact. Enter = Confirm. F12 = Cancel.';break;
+ }
+ let clock=480+(d.actions*4)%840;
+ let extra=page===13?btn('F2 Name search','go(19)','')+(o&&!o.successor?btn('F6 Edit contact','go(20,{owner:'+o.id+'})',''):''):'';
+ $('#crt').innerHTML='<div class="bar"><div>SYS 9900<br>RESORT: <strong>'+state.code+'</strong></div><h2>'+titles[page].toUpperCase()+'</h2><div>'+date(start())+'<br>'+String(Math.floor(clock/60)%12||12).padStart(2,'0')+':'+String(clock%60).padStart(2,'0')+(clock>=720?' PM':' AM')+'</div></div><form>'+html+(prompt?'<div class="line"><label for="cmd">'+esc(prompt)+' ===&gt; </label><input id="cmd" aria-label="'+esc(prompt)+'" value="'+esc(cmdValue)+'" placeholder=" " autocomplete="off"></div>':'')+'<div id="msg" role="status">'+esc(msg)+'</div><footer><button type="submit"><span>Enter</span> Submit</button>'+extra+btn('F3 Resort','resort()','')+btn('F4 Back','back()','')+btn('F12 Cancel','go(0)','')+'</footer></form>';
+ $('form').onsubmit=e=>{e.preventDefault();submit()};let el=$(focus||'#cmd')||$('form input,form select');if(el&&innerWidth>650){el.focus({preventScroll:true});el.select?.()}
+ if(ctx.draft)for(const [k,v] of Object.entries(ctx.draft)){const input=$('#'+k);if(input)input.value=v}
+ globalThis.onTerminalRender?.();
 }
-const val=k=>$('#'+k)?.value.trim()||''
-function change(k){if(!resorts[k])return fail('Use PAL, BAY or DUN');state.code=k;go(0)}
-function resort(){let k=val('cmd').toUpperCase();if((page==0||page==28)&&k)change(k);else go(28)}
+function openGuide(){ctx.draft=Object.fromEntries([...document.querySelectorAll('#crt form input,#crt form select')].map(el=>[el.id,el.value]));go(37)}
+function archivePage(n){ctx.offset=Math.max(0,(ctx.offset||0)+n);render()}
+function gridStep(n){ctx.a=Math.max(start(),Math.min(start()+E.HORIZON-7,(ctx.a??start())+n));render()}
 function action(c,id=ctx.id){
- let d=db(),r=d.res.find(x=>x.id==id)
- if(page==13){let p={N:21,O:22,A:5,P:23}[c];return p?go(p,{owner:ctx.owner}):fail('Use N, O, A or P')}
- if(!r)return fail('Reservation not found')
- if(c=='5')return go(18,{id})
- if(r.in)return fail('Guest already in house')
- if(c=='2'||c=='M')return go(c=='2'?25:26,{id})
- if(c!='C')return fail('Use 2, 5, C or M')
- if(r.start||status(r)!='BOOKED')return fail('Check date, conflicts and split nights first')
- let o=d.owners.find(x=>x.id==r.owner)
- if(o?.balance)return fail('Fees outstanding on account '+o.id)
- if(([4001,4002].includes(+id)&&!jobs()[0][3])||(+id==4004&&!jobs()[2][3]))return fail('Resolve room assignments and wrong week before locking these stays')
- r.in=true;o?.history.unshift(date(0)+'  Checked in #'+id);save('Checked in #'+id,8)
+ const d=db(),r=E.byId(d,id);
+ if(page===13){const p=(E.ownerBy(d,ctx.owner)?.successor?{N:21,O:22,H:38}:{N:21,O:22,H:38,D:39,A:5,P:23,R:24})[c];return p?go(p,{owner:ctx.owner}):fail('Select a listed owner action')}
+ if(!r)return fail('Reservation not found.');
+ if(c==='5')return go(18,{id});if(r.depositor&&c==='2'&&E.current(r))return go(36,{id});
+ if(c==='2'||c==='M'||c==='X')return !E.current(r)||r.in?fail('Reservation is locked or historical.'):go(c==='2'?25:c==='M'?26:30,{id});
+ if(c==='C')return commit(E.checkin(state,d,id),8,{a:r.start},'Checked in #'+id);
+ return fail('Use 2, 5, C, M or X.');
 }
 function submit(){
- let d=db(),c=val('cmd').toUpperCase(),o=d.owners.find(x=>x.id==ctx.owner),r=d.res.find(x=>x.id==ctx.id),u=+val('unit'),n=+val('nights'),a=Array.from({length:14},(_,i)=>date(i)).indexOf(val('arrival'))
- beep()
+ let d=db(),c=val('cmd').toUpperCase(),o=E.ownerBy(d,ctx.owner),r=E.byId(d,ctx.id),u=+val('unit'),n=+val('nights'),a=findDate(val('arrival'));beep();
  switch(page){
- case 0:if(resorts[c])return change(c);if(+c>=1&&+c<=15&&Number.isInteger(+c))return go(+c);return fail('Select 1–15 or use a resort code')
- case 1:case 4:case 7:if(!d.res.some(x=>x.id==+c))return fail('Reservation not found');return go(page==1?18:page==4?25:26,{id:+c})
- case 2:case 3:case 5:case 6:case 25:{
- if(a<0||!Number.isInteger(n)||n<1||n+a>14)return fail('Select nights within '+date(0)+' – '+date(13))
- if(page==5){ctx={a,n};return render()}
- if(r?.in)return fail('In-house stay locked')
- if(!free(u,a,n,r))return fail('Invalid or occupied unit. Check availability.')
- if(page==6){d.blocks.push({unit:u,start:a,n,reason:val('reason')});return save('Room '+u+' blocked')}
- if(!val('guest'))return fail('Enter guest name')
- if(!r){r={id:4001+d.res.length,in:false};d.res.push(r)}
- Object.assign(r,{name:r.owner?d.owners.find(x=>x.id==r.owner).name:val('guest'),start:a,rooms:Array(n).fill(u),type:val('type')||'Owner'})
- return save('Saved #'+r.id+' in '+u)}
+ case 0:if(c==='RG')return go(37);if(c==='FX')return go(35);if(c==='ST')return go(29);if(c==='AR')return go(32);if(c==='WK')return go(33);if(resorts[c])return change(c);if(+c>=1&&+c<=15&&Number.isInteger(+c))return go(+c);return fail('Select 1–15, ST, AR, WK or a resort code.');
+ case 1:case 4:case 7:{let x=E.byId(d,+c);if(!x)return fail('Reservation not found.');if(page===1)return go(18,{id:x.id});return action(page===4?'2':'M',x.id)}
+ case 5:if(a<0||!Number.isInteger(n)||n<1||a+n>start()+E.HORIZON)return fail('Select dates within the rolling 52-week calendar.');ctx={a,n};return render();
+ case 2:case 3:case 25:return commit(E.saveReservation(state,d,{name:val('guest'),type:val('type'),rateCode:val('rateCode'),owner:+val('owner'),start:a,n,unit:u},r?.id),0,{},'Reservation saved.');
+ case 6:if(c){const b=d.blocks.find(b=>b.id===+c&&b.start+b.n>start());return b?go(27,{index:b.id}):fail('Block number not found.')}return commit(E.addBlock(state,d,u,a,n,val('reason')),6,{},'Room blocked.');
  case 8:case 9:case 10:{
- let opt=[...document.querySelectorAll('.opt')].find(e=>e.value)
- if(opt)return action(opt.value.toUpperCase(),+opt.dataset.id)
- if(page==8){if(a<0)return fail('Enter date within current fortnight');ctx={a,filter:val('filter')};return render()}return back()}
- case 13:if(o)return action(c)
- case 12:case 14:case 19:
- if(!c&&page!=13){ctx.q=val('query');return render()}
- if(!d.owners.some(x=>x.id==+c))return fail('Account not found. Use F2 in Owner Master.')
- return go(page==14?24:13,{owner:+c})
- case 15:if(!jobs().every(x=>x[3]))return back();setup(state.day+1,state.code,state.total+600);return go(0)
- case 17:{stack=[];let prev=state;setup(state.day,state.code,state.total);prev.db[prev.code]=db();state=prev;return go(0)}
- case 18:return action(c)
- case 20:if(!val('name'))return fail('Enter name');Object.assign(o,{name:val('name'),address:val('address'),phone:val('phone')});d.res.filter(x=>x.owner==o.id).forEach(x=>x.name=o.name);break
- case 21:if(!val('note'))return fail('Enter note');o.notes.unshift(date(0)+' '+val('note'));break
- case 23:{let amount=+val('amount');if(!/^\d+(\.\d{1,2})?$/.test(val('amount'))||amount<=0||amount>o.balance)return fail('Check payment amount');o.balance=+(o.balance-amount).toFixed(2);o.history.unshift(date(0)+'  Payment $'+amount.toFixed(2));break}
- case 24:o.agreement=val('agreement');break
- case 26:{let f=+val('from'),t=+val('to');if(r.in||!Number.isInteger(f)||!Number.isInteger(t)||f<1||t<f||t>r.rooms.length||!free(u,r.start+f-1,t-f+1,r))return fail('Check room, night range and availability')
- r.rooms.fill(u,f-1,t);return save('Moved #'+r.id+' to '+u,7)}
- case 27:d.blocks.splice(ctx.index,1);return save('Room released',6)
- case 28:return change(c)
- default:return back()
+ const opt=[...document.querySelectorAll('.opt')].find(e=>e.value);
+ if(opt)return action(opt.value.toUpperCase(),+opt.dataset.id);
+ if(page===8){if(a<0)return fail('Enter date within the active calendar.');ctx={a,filter:val('filter')};return render()}return back();
  }
- save('Account '+o.id+' updated',13,{owner:o.id})
+ case 13:if(o&&!/^\d+$/.test(c))return action(c);if(!E.ownerBy(d,+c))return fail('Account not found. F2 = Name search.');return go(13,{owner:+c});
+ case 12:case 14:case 19:if(!c){ctx.q=val('query');return render()}if(!E.ownerBy(d,+c))return fail('Account not found.');return go(page===14&&!E.ownerBy(d,+c).successor?24:13,{owner:+c});
+ case 15:if(state.finished)return go(29);if(!E.readiness(state).ready)return fail('Company still has open desk work.');return go(31);
+ case 17:state=E.newGame(9900,+val('careerYears')||E.CAREER_YEARS);dirty=true;return go(0);
+ case 18:return action(c);
+ case 20:return commit(E.updateOwner(state,d,o?.id,'contact',{name:val('name'),address:val('address'),phone:val('phone')}),13,{owner:o?.id},'Contact updated.');
+ case 39:{
+ if(val('approve').toUpperCase()!=='DEED')return fail('Type DEED to confirm.');
+ const result=E.transfer(state,d,o?.id,{name:val('buyer'),escrow:val('escrow'),address:val('address'),phone:val('phone')});
+ return commit(result,13,{owner:result.id},'Deed posted. New account '+result.id);
+ }
+ case 21:if(o?.successor)return back();return commit(E.updateOwner(state,d,o?.id,'note',val('note')),13,{owner:o?.id},'Note added.');
+ case 23:if(!/^\d+(\.\d{1,2})?$/.test(val('amount')))return fail('Enter a valid payment amount.');return commit(E.pay(state,d,o?.id,+val('amount')),13,{owner:o?.id},'Payment posted.');
+ case 24:{
+ const flag=val('agreement').toUpperCase();
+ if(!['','R'].includes(flag))return fail('Use R or clear the field.');
+ return commit(E.updateOwner(state,d,o?.id,'agreement',flag?'Active':'Inactive'),13,{owner:o?.id},'Agreement updated. '+(flag?'Active':'Inactive'));
+ }
+ case 26:return commit(E.move(state,d,r?.id,u,+val('from'),+val('to')),7,{a:Math.max(start(),Math.min(r?.start??start(),start()+E.HORIZON-7))},'Room nights moved.');
+ case 27:return commit(E.release(state,d,ctx.index),6,{},'Block released.');
+ case 28:return change(c);
+ case 30:return commit(E.cancel(state,d,r?.id),10,{},'Reservation cancelled.');
+ case 32:ctx={q:val('archiveQuery'),offset:0};return render();
+ case 35:if(!d.jobs.some(j=>j.page===35&&j.data.r===+c))return fail('Select a listed reservation number.');return go(36,{id:+c});
+ case 36:if(!r||r.type==='EX'||(r.type==='EV'&&!r.fax))return go(35);return commit(E.exchange(state,d,r.id,{code:val('rescode'),ref:val('ref'),name:val('inname'),phone:val('inphone'),party:val('party')}),35,{},'Exchange posted for #'+r.id);
+ case 34:return commit(E.extendCareer(state),0,{},'Career extended. Welcome to Year '+E.year(state)+'.');
+ case 31:{const result=E.closeWeek(state);return commit(result,result.finished?29:0,{},result.finished?'Career milestone complete.':result.yearClosed?'Year closed. Welcome to Year '+E.year(state)+', Week 1.':'Company week closed. New cases dispatched.')}
+ default:return back();
+ }
+}
+function terminalKey(key){
+ if(!saveEnabled)return false;
+ const fn={F3:resort,F4:back,F12:()=>go(0),Escape:back,Enter:submit};
+ if(page===13){fn.F2=()=>go(19);if(ctx.owner&&!E.ownerBy(db(),ctx.owner)?.successor)fn.F6=()=>go(20,{owner:ctx.owner})}
+ if(fn[key]){fn[key]();return true}
+ return false;
 }
 document.addEventListener('keydown',e=>{
- let fn={F3:resort,F4:back,F12:()=>go(0),Escape:back}
- if(page==13){fn.F2=()=>go(19);if(ctx.owner)fn.F6=()=>go(20,{owner:ctx.owner})}
- if(fn[e.key]){e.preventDefault();fn[e.key]()}
- else if(e.key=='Enter'&&e.target.tagName!='BUTTON'){e.preventDefault();submit()}
- else if(e.key.length==1&&!e.ctrlKey&&!e.metaKey&&e.target.tagName=='BODY'&&$('#cmd'))$('#cmd').focus()
-})
-render()
-</script></html>
+ if(e.target.closest?.('dialog'))return;
+ if(e.key==='Enter'&&e.target.tagName==='BUTTON')return;
+ if(terminalKey(e.key)){e.preventDefault();return}
+ if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&e.target.tagName==='BODY'&&$('#cmd'))$('#cmd').focus();
+});
+render();
+if(globalThis.CareerStorage){
+ document.documentElement.dataset.careerLoading='true';
+ CareerStorage.read().then(raw=>{const loaded=E.load(raw);if(loaded)state=loaded}).catch(()=>{}).finally(()=>{
+  saveEnabled=true;dirty=true;delete document.documentElement.dataset.careerLoading;render();
+ });
+}
+
+</script>
+<script>
+/* Device-local terminal preferences and touch-key adapter. */
+(function(root,factory){
+ const api=factory();
+ if(typeof module==='object'&&module.exports){module.exports=api;return}
+ const $=id=>document.getElementById(id),rootEl=document.documentElement;
+ let prefs=api.DEFAULT;
+ try{prefs=api.sanitize(JSON.parse(localStorage.getItem(api.KEY)||'null'))}catch{prefs=api.sanitize(null)}
+ let lastField=null,showingCases=false,toastTimer,rendered=false;
+ const panel=$('terminal-settings'),pad=$('touch-pad');
+ function set(patch){prefs=api.sanitize({...prefs,...patch});apply();sync();try{localStorage.setItem(api.KEY,JSON.stringify(prefs))}catch{}}
+ function apply(){
+  for(const [key,val] of Object.entries(api.css(prefs)))rootEl.style.setProperty(key,val);
+  rootEl.dataset.cursor=prefs.cursor;rootEl.dataset.touchkeys=prefs.touchKeys?'always':'auto';
+ }
+ function sync(){
+  $('term-preset').value=api.presetName(prefs);
+  for(const k of ['bg','fg']){$('term-'+k).value=prefs[k];$('term-'+k+'-hex').value=prefs[k].toUpperCase()}
+  $('term-font').value=prefs.font;$('term-size').value=prefs.size;$('size-value').textContent=prefs.size+' px';
+  $('term-cursor').value=prefs.cursor;$('term-scan').checked=prefs.scan;$('term-glow').checked=prefs.glow;$('term-touchKeys').checked=prefs.touchKeys;
+  const c=api.contrast(prefs.bg,prefs.fg),el=$('contrast-status');
+  el.textContent=c<4.5?'Low contrast ('+c.toFixed(1)+':1). Choose more distinct colors for readability.':'Contrast '+c.toFixed(1)+':1';
+  el.classList.toggle('warning',c<4.5);
+ }
+ apply();sync();
+ $('prefs-open').addEventListener('click',()=>{sync();panel.showModal()});
+ $('prefs-close').addEventListener('click',()=>panel.close());
+ $('prefs-reset').addEventListener('click',()=>set(api.DEFAULT));
+ $('career-backup').addEventListener('click',()=>{
+  const blob=new Blob([E.snapshot(state)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='timeshare9900-career-Y'+E.year(state)+'-W'+E.weekOfYear(state)+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ });
+ $('career-restore').addEventListener('click',()=>$('career-file').click());
+ $('career-file').addEventListener('change',async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{const recovered=E.load(await file.text());if(!recovered){window.alert('This is not a valid career save.');return}
+   if(!window.confirm('Replace the current career with this saved career? Export your current save first if you want to keep it.'))return;
+   state=recovered;dirty=true;panel.close();go(0);
+  }catch{window.alert('Could not read career save.')}
+ });
+
+ $('term-preset').addEventListener('change',e=>{const chosen=api.PRESETS[e.target.value];if(chosen)set(chosen)});
+ for(const k of ['bg','fg']){
+  $('term-'+k).addEventListener('input',e=>set({[k]:e.target.value}));
+  $('term-'+k+'-hex').addEventListener('change',e=>{let hex=e.target.value.trim();if(!hex.startsWith('#'))hex='#'+hex;if(api.validColor(hex))set({[k]:hex});else sync()});
+ }
+ for(const k of ['font','cursor'])$('term-'+k).addEventListener('change',e=>set({[k]:e.target.value}));
+ $('term-size').addEventListener('input',e=>set({size:Number(e.target.value)}));
+ for(const k of ['scan','glow','touchKeys'])$('term-'+k).addEventListener('change',e=>set({[k]:e.target.checked}));
+ function touchMode(){return prefs.touchKeys||matchMedia('(max-width: 900px), (pointer: coarse)').matches}
+ function desk(){showingCases=false;const key=pad.querySelector('[data-key=Cases]');key.innerHTML='<b>Cases</b><small>Shift log</small>';document.getElementById('crt').scrollIntoView({block:'start',behavior:'instant'})}
+ function showCases(){
+  if(showingCases){desk();return}
+  showingCases=true;pad.querySelector('[data-key=Cases]').innerHTML='<b>Desk</b><small>Terminal</small>';
+  document.querySelector('aside').scrollIntoView({block:'start',behavior:'instant'});
+ }
+ function fields(){return [...document.querySelectorAll('#crt form input:not([disabled]), #crt form select:not([disabled])')].filter(el=>el.offsetParent!==null)}
+ document.addEventListener('focusin',e=>{if(e.target.matches?.('#crt input, #crt select'))lastField=e.target});
+ function tab(){
+  const list=fields();if(!list.length)return;
+  const current=list.includes(document.activeElement)?document.activeElement:lastField;
+  const index=list.indexOf(current),next=list[(index+1)%list.length];next.focus({preventScroll:false});lastField=next;
+  if(next.tagName==='INPUT'&&typeof next.select==='function')next.select();
+ }
+ const toast=document.createElement('div');
+ toast.id='terminal-toast';toast.setAttribute('role','status');toast.hidden=true;document.body.append(toast);
+ function alertText(message,error=false){
+  if(!touchMode()||!message)return;
+  clearTimeout(toastTimer);toast.textContent=message;toast.classList.toggle('error',error);toast.hidden=false;
+  toastTimer=setTimeout(()=>{toast.hidden=true},4200);
+ }
+ root.onTerminalError=message=>alertText(message,true);
+ root.onTerminalRender=()=>{
+  lastField=null;
+  for(const k of ['F2','F6'])pad.querySelector('[data-key='+k+']').disabled=page!==13||(k==='F6'&&!ctx.owner);
+  pad.querySelector('[data-key=Tab]').disabled=fields().length===0;
+  if(rendered&&touchMode()){desk();const message=$('msg')?.textContent;alertText(message)}
+  rendered=true;
+ };
+ root.onTerminalRender();
+ pad.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+ pad.addEventListener('click',e=>{
+  const button=e.target.closest('button[data-key]');if(!button||button.disabled)return;
+  const key=button.dataset.key;
+  if(key==='Cases'){showCases();return}
+  if(key==='Tab'){tab();return}
+  if(key==='Enter'&&document.activeElement?.matches('#crt input, #crt select'))document.activeElement.blur();
+  terminalKey(key);
+ });
+ // iOS shrinks the visual viewport when its system keyboard is visible.
+ // Keep the function-key strip just above it rather than behind it.
+ function viewport(){
+  const v=window.visualViewport;
+  const inset=v&&v.scale===1?Math.max(0,window.innerHeight-v.height-v.offsetTop):0;
+  rootEl.style.setProperty('--keyboard-inset',Math.round(inset)+'px');
+  rootEl.dataset.keyboard=inset>100?'open':'closed';
+ }
+ window.visualViewport?.addEventListener('resize',viewport);window.visualViewport?.addEventListener('scroll',viewport);
+ window.addEventListener('resize',viewport);viewport();
+})(typeof globalThis!=='undefined'?globalThis:this,function(){
+ 'use strict';
+ const KEY='ts9900TerminalPrefsV1';
+ const DEFAULT=Object.freeze({bg:'#000000',fg:'#55ff73',font:'classic',size:16,cursor:'block',scan:true,glow:false,touchKeys:false});
+ const PRESETS=Object.freeze({green:{bg:DEFAULT.bg,fg:DEFAULT.fg},amber:{bg:'#000000',fg:'#ffb347'},blue:{bg:'#142a79',fg:'#ffffff'},paper:{bg:'#f4f0dd',fg:'#192127'}});
+ const FONT={classic:'"Lucida Console", "Courier New", monospace',courier:'"Courier New", Courier, monospace',modern:'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'};
+ const validColor=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
+ function sanitize(v){
+  v=v&&typeof v==='object'?v:{};
+  return {bg:validColor(v.bg)?v.bg.toLowerCase():DEFAULT.bg,fg:validColor(v.fg)?v.fg.toLowerCase():DEFAULT.fg,
+   font:Object.hasOwn(FONT,v.font)?v.font:DEFAULT.font,size:Number.isFinite(v.size)?Math.max(16,Math.min(26,Math.round(v.size))):DEFAULT.size,
+   cursor:['block','underline'].includes(v.cursor)?v.cursor:DEFAULT.cursor,scan:typeof v.scan==='boolean'?v.scan:DEFAULT.scan,glow:typeof v.glow==='boolean'?v.glow:DEFAULT.glow,touchKeys:typeof v.touchKeys==='boolean'?v.touchKeys:DEFAULT.touchKeys};
+ }
+ function presetName(p){return Object.keys(PRESETS).find(k=>PRESETS[k].bg===p.bg&&PRESETS[k].fg===p.fg)||'custom'}
+ function css(p){return {'--term-bg':p.bg,'--term-fg':p.fg,'--term-font':FONT[p.font],'--term-size':p.size+'px','--term-glow':p.glow?'1':'0','--term-scan':p.scan?'.16':'0'}}
+ function lum(hex){let v=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2]}
+ function contrast(a,b){const v=[lum(a),lum(b)].sort((x,y)=>y-x);return (v[0]+.05)/(v[1]+.05)}
+ return {KEY,DEFAULT,PRESETS,validColor,sanitize,presetName,css,contrast};
+});
+
+</script>
+<dialog id="signon" aria-labelledby="staffTitle">
+<form id="staffForm" autocomplete="off">
+<strong id="staffTitle">SYS 9900 &nbsp; / &nbsp; OPERATOR SIGN-ON</strong>
+<p>Use fictional initials and a game code. First sign-on assigns the code on this device.</p>
+<label>Initials <input id="initials" required autofocus maxlength="3" pattern="[a-zA-Z]{3}" autocapitalize="characters" spellcheck="false"></label>
+<label>Code <input id="pin" required type="password" inputmode="numeric" pattern="[0-9]{3}" maxlength="3" autocomplete="off"></label>
+<label>Desk <select id="desk"><option value="CALL">Call center</option><option value="RESORT">Resort</option><option value="ACCT">Accounting</option></select></label>
+<p id="staffMsg" role="status"></p><button type="submit">ENTER &nbsp; Sign on</button></form></dialog>
+<script>
+// Local role play only. No real credentials. No code in the save or transaction journal.
+(()=>{
+ const get=id=>document.getElementById(id);
+ const modal=get('signon'),initials=get('initials'),pin=get('pin'),msg=get('staffMsg');
+ const temporary=new Map();
+ function open(){
+  initials.value=pin.value='';
+  msg.textContent=globalThis.crypto?.subtle?'':'Codes last for this session only.';
+  modal.showModal();initials.focus();
+ }
+ modal.oncancel=e=>e.preventDefault();
+ get('switcher').onclick=open;
+ initials.oninput=()=>{initials.value=initials.value.toUpperCase()};
+ pin.oninput=()=>{pin.value=pin.value.replace(/[^0-9]/g,'')};
+ let busy=false;
+ get('staffForm').onsubmit=async e=>{
+  e.preventDefault();
+  if(busy)return;
+  const id=initials.value.toUpperCase(),digits=pin.value,desk=get('desk').value;
+  pin.value='';
+  if(!/^[A-Z]{3}$/.test(id)||id==='SYS'||!/^\d{3}$/.test(digits)){msg.textContent='Use three letters other than SYS and three digits.';return}
+  busy=true;
+  try{
+   const key='ts9900.operator.'+id;
+   let match,session=false;
+   if(globalThis.crypto?.subtle){
+    const bytes=new TextEncoder().encode(key+'|'+digits);
+    const tag=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).join('.');
+    let stored;
+    try{stored=localStorage.getItem(key);if(stored===null)localStorage.setItem(key,tag)}
+    catch{session=true;stored=temporary.get(id)??null;if(stored===null)temporary.set(id,tag)}
+    match=stored===null||stored===tag;
+   }else{
+    session=true;match=!temporary.has(id)||temporary.get(id)===digits;
+    if(match)temporary.set(id,digits);
+   }
+   if(!match){msg.textContent='Code does not match these initials.';pin.focus();return}
+   TS9900.signOn(id,desk);
+   get('clerk').textContent=id+' / '+desk+(session?' · session only':'');
+   modal.close();if(innerWidth>650)document.querySelector('#crt input')?.focus();
+  }catch{msg.textContent='Sign-on unavailable. Please retry.'}finally{busy=false}
+ };
+ open();
+})();
+
+</script>
+</html>
