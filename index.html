@@ -157,6 +157,10 @@ html[data-career-loading] #career-loading{position:fixed;inset:0;z-index:99;disp
 #crt .resmenu button{text-align:left;white-space:normal;min-height:36px}
 .reshelp{font-size:.88em}
 @media(max-width:650px){#crt .resmenu button{min-height:44px}.resgrid{gap:.4em .75em}}
+.depline{margin:.35em 0;font-weight:bold}
+.depgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23ch),1fr));gap:.2em 1.5em;margin-bottom:.5em;padding-bottom:.4em;border-bottom:1px dotted currentColor}
+.depgrid>div{display:flex;justify-content:space-between;flex-wrap:wrap}
+#depPaid{text-align:right}
 </style>
 <main><header><canvas aria-label="Timeshare 9900 — sunset over the resort"></canvas><nav><button id="sound">♪ Sound off</button><button type="button" id="prefs-open">Terminal settings</button><button onclick="go(29)">Company</button><button onclick="go(16)">? Help</button></nav></header>
 <div class="operator"><span id="clerk">SYS 9900</span><button id="switcher">Switch operator</button></div><section><article><div id="crt"></div></article><aside></aside></section>
@@ -318,7 +322,7 @@ function scheduleFor(s,index){
 const codes=['RR','R1','R2','R3','R4','R5'];
 function guide(d){
  const i=RESORTS.findIndex(p=>p.code===d.code);
- return {assessment:[420,480,450,510,600,560][i],blocks:[true,false,true,false,true,false][i],notice:[14,30,7,21,45,60][i],window:[52,39,26,48,52,36][i],rack:RESORTS[i].rate};
+ return {deposit:[true,false,false,true,true,false][i],assessment:[420,480,450,510,600,560][i],blocks:[true,false,true,false,true,false][i],notice:[14,30,7,21,45,60][i],window:[52,39,26,48,52,36][i],rack:RESORTS[i].rate};
 }
 function rate(d,code='RR'){return Math.round(guide(d).rack*(10-codes.indexOf(code))*10)/100}
 const agencies=['RCI','II','Cove Swap','Pine & Post','Sunbird Exchange'];
@@ -533,8 +537,12 @@ function saveReservation(s,d,v,id){
  if(v.price!=null&&(!Number.isFinite(v.price)||v.price<0||v.price>99999.99))return bad('Check nightly price.');
  if(v.stay==='RV'&&type!=='Owner')return bad('RV needs a deeded owner.');
  Object.assign(fields,{stay:v.stay,referral:v.referral,price:v.price,initials:r?.initials||operator(),updatedBy:operator(),address:v.address,phone:v.phone,card:v.card});
+ const code=v.stay||fields.rateCode||type,previous=previousDelivery(r);
+ const payment=paymentFields(d,r,v,code,v.n,v.price??nightly(d,code));
+ if(!payment.ok)return payment;
+ Object.assign(fields,payment.fields);
  const saved=r||reservation(d,{...fields,week:s.week});
- Object.assign(saved,fields);record(s,d,'Saved #'+saved.id+' in '+v.unit+' / '+date(saved.start),saved.owner);return {ok:true,id:saved.id};
+ Object.assign(saved,fields);confirmationLog(s,d,saved,previous);record(s,d,'Saved #'+saved.id+' in '+v.unit+' / '+date(saved.start),saved.owner);return {ok:true,id:saved.id};
 }
 function addBlock(s,d,u,a,n,reason){
  if(reason==='Owner hold'&&!guide(d).blocks)return bad('No owner room blocks at '+d.code+'. See RG.');
@@ -546,6 +554,34 @@ function release(s,d,id){
  if(!canUse(s,d)||i<0||d.blocks[i].start+d.blocks[i].n<=start(s))return bad('Block is unavailable.');
  const [b]=d.blocks.splice(i,1);record(s,d,'Released block '+b.unit);return ok();
 }
+function paymentSummary(d,code,n,price,paid=0){
+ const g=guide(d),nights=Number(n),cents=Math.round(Number(price)*100);
+ if(!Number.isInteger(nights)||nights<1||nights>99||!Number.isFinite(cents)||cents<0||cents>9999999)return null;
+ const chargeable=[...codes,'BT','VT','RV'].includes(code);
+ const first=g.deposit&&chargeable,required=first?cents:0,received=Math.round(Number(paid)*100);
+ return {rack:g.rack*nights,total:cents*nights/100,first,required:required/100,paid:received/100,
+  due:Math.max(0,required-received)/100,balance:(cents*nights-received)/100};
+}
+function paymentFields(d,r,v,code,n,price){
+ const email=String(v.email??r?.email??'').trim(),method=String(v.confirmation??r?.confirmation??'0');
+ const address=String(v.address??r?.address??'').trim();
+ if(!/^[012]$/.test(method))return bad('Confirm with 0 none, 1 mail or 2 email.');
+ if(method==='1'&&!address)return bad('Enter a mailing address for confirmation 1.');
+ if((method==='2'||email)&&(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||email.length>100))return bad('Enter a valid fictional email address.');
+ const raw=String(v.depositPaid??r?.depositPaid??0).trim()||'0';
+ if(!/^\d{1,5}(\.\d{1,2})?$/.test(raw))return bad('Check the deposit paid amount.');
+ const total=paymentSummary(d,code,n,price,+raw);
+ if(!total||total.paid>total.required)return bad('Deposit cannot exceed the required amount. Check the rate and resort policy.');
+ return {ok:true,fields:{confirmation:method,email,depositPaid:+raw,cancelNote:String(v.cancelNote??r?.cancelNote??'').trim().slice(0,100)}};
+}
+function confirmationLog(s,d,r,previous){
+ const dest=r.confirmation==='1'?r.address:r.confirmation==='2'?r.email:'';
+ if(!dest||previous===r.confirmation+' '+dest)return;
+ const line='Simulated confirmation / '+(r.confirmation==='1'?'MAIL':'EMAIL')+' / '+dest;
+ (r.confirmations??=[]).unshift(entry(s,line));
+ record(s,d,'#'+r.id+' '+line,r.owner||r.depositor);
+}
+function previousDelivery(r){return r?r.confirmation+' '+(r.confirmation==='1'?r.address:r.email):''}
 function operator(){return clerk.split(' ')[0]}
 function nightly(d,code){
  if(code==='BT'||code==='VT')return Math.round(guide(d).rack*(code==='BT'?50:70))/100;
@@ -556,12 +592,20 @@ function revise(s,d,id,part,v){
  const r=byId(d,id);
  if(!canUse(s,d)||!r||!current(r)||r.checkedOut)return bad('Reservation is read only.');
  let info;
- if(part==='contact'){
+ if(part==='card'||part==='contact'){
+  const code=r.stay||r.rateCode||(r.type==='Rental'?'RR':r.type);
+  const previous=previousDelivery(r),payment=paymentFields(d,r,{...v,address:v.address??ownerBy(d,r.owner)?.address},code,r.rooms.length,r.price??nightly(d,code));
+  if(!payment.ok)return payment;
+  if(part==='card'&&!cardOptions.includes(v.card))return bad('Choose a fictional card.');
+  if(part==='contact'){
   if(!v.name||v.name.length>80)return bad('Enter a guest name.');
   if((r.depositor||d.jobs.some(j=>j.type==='inbound'&&j.data.name===r.name))&&v.name!==r.name)return bad('Keep the guest name from the exchange report.');
   Object.assign(r,{name:v.name,address:v.address,phone:v.phone});info='Guest details updated';
- }else if(part==='card'&&cardOptions.includes(v.card)){
-  r.card=v.card;info='Card selection updated';
+  }else{
+   r.card=v.card;info='Payment updated / deposit $'+payment.fields.depositPaid.toFixed(2)+' / confirm '+payment.fields.confirmation;
+   if(!r.address&&r.owner)r.address=ownerBy(d,r.owner)?.address;
+  }
+  Object.assign(r,payment.fields);confirmationLog(s,d,r,previous);
  }else if(part==='note'&&v.note&&v.note.length<=80&&!/[\n\r]/.test(v.note)){
   (r.notes??=[]).unshift(entry(s,v.note));info='Note / '+v.note;
  }else if(part==='out'){
@@ -584,10 +628,11 @@ function checkin(s,d,id){
  // Keep assigned case stays editable until close: their dates/rooms may need further corrections.
  r.in=true;r.updatedBy=operator();record(s,d,'Checked in #'+id,r.owner||r.depositor);return ok();
 }
-function cancel(s,d,id){
+function cancel(s,d,id,note){
  const r=byId(d,id);if(r?.depositor)return bad('Exchange report is locked.');if(!canUse(s,d)||!r||!current(r)||r.in||r.checkedOut||r.start<start(s))return bad('Reservation is locked or inactive.');
  if(r.owner&&r.start-start(s)<guide(d).notice)return bad('Owner cancellation requires '+guide(d).notice+' days notice.');
  if(d.jobs.some(j=>j.refs.includes(r.id)&&j.type!=='cancel'))return bad('This guest is part of a required case. Preserve the stay.');
+ if(note!=null)r.cancelNote=String(note).trim().slice(0,100);
  r.status='CANCELLED';s.stats.cancellations++;record(s,d,'Cancelled #'+id,r.owner||r.depositor);return ok();
 }
 function pay(s,d,id,amount){
@@ -657,7 +702,7 @@ function annualStats(s){
 }
 function snapshot(s){return JSON.stringify(s)}
 function load(raw){try{const s=JSON.parse(raw);if(s.version!==VERSION||!Number.isInteger(s.week)||s.week<1||!Number.isInteger(s.careerYears)||s.careerYears<1||s.careerYears>CAREER_YEARS||s.week>careerLimit(s)||!s.db||!s.stats||!s.history||!s.db[s.code])return null;for(const p of active(s)){const d=s.db[p.code];if(!d||!Array.isArray(d.res)||!Array.isArray(d.units)||!Array.isArray(d.owners)||!Array.isArray(d.blocks)||!Array.isArray(d.jobs)||!Array.isArray(d.weeks))return null;archive(d)}return s}catch{return null}}
-return {operator,nightly,cardOptions,revise,transfer,signOn,assessment,bill,guide,codes,rate,rights,deed,color,eligible,exchange,intervalWeek,VERSION,WEEKS,CAREER_YEARS,HORIZON,MAX_STAY,RESORTS,date,start,year,weekOfYear,careerLimit,label,rank,scheduleFor,annualStats,extendCareer,active,prop,byId,ownerBy,current,free,status,full,newGame,jobDone,jobMemo,move,saveReservation,addBlock,release,checkin,cancel,pay,updateOwner,readiness,closeWeek,snapshot,load};
+return {paymentSummary,operator,nightly,cardOptions,revise,transfer,signOn,assessment,bill,guide,codes,rate,rights,deed,color,eligible,exchange,intervalWeek,VERSION,WEEKS,CAREER_YEARS,HORIZON,MAX_STAY,RESORTS,date,start,year,weekOfYear,careerLimit,label,rank,scheduleFor,annualStats,extendCareer,active,prop,byId,ownerBy,current,free,status,full,newGame,jobDone,jobMemo,move,saveReservation,addBlock,release,checkin,cancel,pay,updateOwner,readiness,closeWeek,snapshot,load};
 });
 
 </script>
@@ -787,7 +832,7 @@ function render(){
  if(page===25&&!r){html='Reservation not found.';break}
  html=top36(r,j);focus='#initials';break;
  }
- case 40:if(r){html=detail36(d,r,ctx.part);focus=({2:'#guest',3:'#card',4:'#resnote'})[ctx.part]}break;
+ case 40:if(r){html=detail36(d,r,ctx.part);focus=({2:'#guest',3:'#depPaid',4:'#resnote'})[ctx.part]}break;
  case 5:case 7:{
  if(page===5)html=field('Start MM/DD/YY','arrival',date(a),8)+field('Nights','nights',ctx.n||7,2)+'Enter = Search &nbsp; '+btn('New rental','go(2)')+' &nbsp; '+btn('New inbound','go(3)');
  else html='Enter a reservation number or select an occupied night to reassign room nights.';
@@ -830,7 +875,7 @@ function render(){
  html='Name '+inp('query',ctx.q||'',26,80)+' &nbsp; <button type="submit">Search</button>'+lookupList();prompt='Select account';focus=ctx.q?'#cmd':'#query';break;
  case 15:
  html='<h3>COMPANY '+E.label(state)+' / '+E.WEEKS+'</h3>'+table('Desk|Cases|Conflicts|Status',ready.desks.map(x=>[btn(x.code,"change('"+x.code+"')"),x.done+'/'+x.total,x.conflicts,x.done===x.total&&!x.conflicts?'CLEAR':'OPEN']))+'<b>Current desk transactions</b> '+d.actions+'<br><b>Banked company points</b> '+stat.points+'<br><br>'+d.log.slice(0,8).map(esc).join('<br>')+'<br><br>'+(state.finished?'Career milestone complete. '+btn('View results','go(29)'):ready.ready?'Enter = Review and close the company week.':'Clear all open desk cases and conflicts before closing. Use F3 or select a desk.');break;
- case 16:html='<h3>KEYBOARD WORKFLOW</h3>RG opens the resort guide and rate sheet. FX opens owner reports and inbound faxes. Change RT to EV on the owner report. Next shift, enter EX and transcribe the fax. Option 4 also opens the record by number.<br><br>WK lists Red, White and Blue weeks by resort. Book fixed owners in their deeded unit and week, semi-annual owners in their odd or even year, and float owners once per year in their season.<br><br>Type a menu number then Enter. F3 changes resort (or type its code at the main command). F4 goes back; F12 returns to main. Tab between fields.<br><br>13: enter an owner account number directly or press F2 for a name search. Type surname and Enter, then enter the account number in Select account. O owner booking history. Enter a listed reservation number to open it. F4 returns to the list. N notes history, F1 from notes to add a note, P payment, R rental agreement, F6 contact.<br><br>On a reservation, use 1 Change, 2 Name/address, 3 Card, 4 Note, 5 Room blocking, 6 Check-in, 7 Check-out, 8 Cancel. Only fictional card choices are available.<br><br>7: select a reservation number, specify new unit and from/through night numbers. 5 searches a rolling 52-week calendar. 6 adds/releases blocks. 8 arrivals: C check-in, 2 edit, 5 display, M move, X cancel.<br><br>Read the shift log for each desk. Menu 15 closes the company week after ALL active resorts clear their work. New resorts join in weeks 3, 5 and 7. Reservations, blocks, owner records and totals persist. The career can span up to ten years of 52 weeks each. Choose a shorter career when starting a new one, then extend at a milestone if desired. ST opens company stats; AR opens archive; WK opens the 52-week calendar.<br><br>All data and money are fictional. No network or real processing.';break;
+ case 16:html='<h3>KEYBOARD WORKFLOW</h3>RG opens the resort guide and rate sheet. FX opens owner reports and inbound faxes. Change RT to EV on the owner report. Next shift, enter EX and transcribe the fax. Option 4 also opens the record by number.<br><br>WK lists Red, White and Blue weeks by resort. Book fixed owners in their deeded unit and week, semi-annual owners in their odd or even year, and float owners once per year in their season.<br><br>Type a menu number then Enter. F3 changes resort (or type its code at the main command). F4 goes back; F12 returns to main. Tab between fields.<br><br>13: enter an owner account number directly or press F2 for a name search. Type surname and Enter, then enter the account number in Select account. O owner booking history. Enter a listed reservation number to open it. F4 returns to the list. N notes history, F1 from notes to add a note, P payment, R rental agreement, F6 contact.<br><br>On a reservation, use 1 Change, 2 Name/address, 3 Payment, 4 Note, 5 Room blocking, 6 Check-in, 7 Check-out, 8 Cancel. Only fictional card choices are available.<br><br>7: select a reservation number, specify new unit and from/through night numbers. 5 searches a rolling 52-week calendar. 6 adds/releases blocks. 8 arrivals: C check-in, 2 edit, 5 display, M move, X cancel.<br><br>Read the shift log for each desk. Menu 15 closes the company week after ALL active resorts clear their work. New resorts join in weeks 3, 5 and 7. Reservations, blocks, owner records and totals persist. The career can span up to ten years of 52 weeks each. Choose a shorter career when starting a new one, then extend at a milestone if desired. ST opens company stats; AR opens archive; WK opens the 52-week calendar.<br><br>All data and money are fictional. No network or real processing.';break;
  case 17:html='<mark>Start a new career?</mark><br>This replaces this browser’s career save. Export a backup in Terminal settings first if needed. The earlier campaign uses separate storage.<div class="line"><label class="field" for="careerYears">Career length</label><select id="careerYears">'+Array.from({length:E.CAREER_YEARS},(_,i)=>'<option value="'+(i+1)+'" '+(i+1===E.CAREER_YEARS?'selected':'')+'>'+(i+1)+' year'+(i?'s':'')+'</option>').join('')+'</select></div><br>Enter = Confirm &nbsp; F12 = Cancel';break;
  case 18:case 26:
  if(ctx.paper&&o){
@@ -874,7 +919,7 @@ function render(){
  case 29:
  html='<h3>'+(state.finished?'CAREER MILESTONE COMPLETE':'COMPANY LEDGER')+'</h3>'+table('Metric|Total to date',[
  ['Weeks closed',state.history.length+' / '+E.careerLimit(state)],['Career year / week',E.year(state)+' / '+E.weekOfYear(state)],['Career rank',E.rank(state)],['Resorts open',E.active(state).length+' / '+E.RESORTS.length],['Owner deposits',Object.values(state.db).reduce((n,d)=>n+d.res.filter(r=>r.depositor&&r.type!=='RT').length,0)],['EX inbounds',Object.values(state.db).reduce((n,d)=>n+d.res.filter(r=>r.type==='EX').length,0)],['Cases credited',stat.completed],['Company points',stat.points.toLocaleString()],['Transactions',stat.actions],['Rental revenue (closed)',money(stat.rental)],['Assessments outstanding',money(Object.values(state.db).flatMap(d=>d.owners).reduce((n,o)=>n+o.balance,0))],['Fee collections',money(stat.fees)],['Operating expense (closed)',money(stat.cost)],['Net operating result',money(stat.rental+stat.fees-stat.cost)],['Occupancy (closed)',occupied+'% ('+stat.occupied+'/'+stat.capacity+' room nights)'],['Departures / cancellations',stat.departures+' / '+stat.cancellations]])+'<h3>PROPERTY PERFORMANCE</h3>'+table('Desk|Occupancy|Rentals|Fees|Cost',E.active(state).map(p=>{const x=E.prop(state,p.code);return [btn(p.code,"change('"+p.code+"')"),x.capacity?Math.round(100*x.occupied/x.capacity)+'%':'—',money(x.rental),money(x.fees),money(x.cost)]}))+'<h3>ANNUAL RESULTS</h3>'+table('Year|Weeks|Points|Occupancy|Rentals|Fees|Cost|Net',E.annualStats(state).map(w=>[w.year,w.weeks+'/52',w.points,w.capacity?Math.round(100*w.occupied/w.capacity)+'%':'—',money(w.rental),money(w.fees),money(w.cost),money(w.rental+w.fees-w.cost)]))+'<h3>RECENT WEEKS</h3>'+table('Year / week|Points|Occupancy|Rentals|Cost',state.history.slice(-13).map(w=>[w.year+' / '+w.weekOfYear,w.points,Math.round(100*w.occupied/w.capacity)+'%',money(w.rental),money(w.cost)]))+(state.finished&&state.careerYears<E.CAREER_YEARS?'<div class="line">'+btn('Continue into year '+(state.careerYears+1),'go(34)')+'</div>':'')+'<p class="meta">Simulated revenue is credited when a week closes; owner fee payments post immediately. Closed occupancy excludes blocked room nights.</p>';break;
- case 30:html=r?'Cancel #'+r.id+' '+esc(r.name)+'? This retains the record in the archive.<br>Enter = Confirm &nbsp; F12 = Cancel':'Reservation not found.';break;
+ case 30:html=r?'Cancel #'+r.id+' '+esc(r.name)+'? This retains the record in the archive.<br>'+field('Cancel terms','cancelNote',r.cancelNote||'',32,100)+'Deposit paid '+money(r.depositPaid||0)+' / no automatic refund<br>Enter = Confirm &nbsp; F12 = Cancel':'Reservation not found.';break;
  case 31:html='<h3>COMPANY '+E.label(state)+' — CLOSE</h3>All active desks are clear. Enter posts weekly operating results, processes departures, opens next scheduled cases, and preserves all records.<br><br>'+(state.week===E.careerLimit(state)?(state.careerYears<E.CAREER_YEARS?'This completes the career milestone. You may extend the career into another year.':'This completes your ten-year reservationist career.'):E.weekOfYear(state)===52?'This closes Year '+E.year(state)+'. Year '+(E.year(state)+1)+', Week 1 begins '+date(start()+7)+'.':'Next week starts '+date(start()+7)+'.')+'<br>Enter = Confirm &nbsp; F12 = Cancel';break;
  case 32:{
   const q=(ctx.q||'').toLowerCase(),list=d.res.filter(x=>(!E.current(x)||x.checkedOut)&&(!q||String(x.id).includes(q)||x.name.toLowerCase().includes(q))).reverse(),offset=Math.max(0,Math.min(ctx.offset||0,Math.max(0,list.length-1)));
@@ -886,7 +931,7 @@ function render(){
  }
   case 37:{
   const g=E.guide(d);
-  html='<h3>'+resorts[d.code].toUpperCase()+' / '+d.code+'</h3><b>ROOM BLOCKING</b><br>'+(g.blocks?'Owner holds permitted.':'No owner room holds. Unit assignments are internal.')+' Engineering blocks permitted.<br><br><b>OWNER USE</b><br>Annual assessment '+money(g.assessment)+'. Odd and even owners pay '+money(g.assessment/2)+' every year, including off years.<br>Book within '+g.window+' weeks including this week. Cancel or change dates at least '+g.notice+' days before arrival. Saturday check-in, seven nights.<br>Fixed: deeded unit and week. Semi-annual: deeded week in odd or even resort years. Float: one week per year in the assigned season.<br>'+btn('Week colors / WK','go(33)')+'<br><br><b>RENTAL RATES / NIGHT</b>'+table('Code|Discount|Night|7 nights',E.codes.map((c,i)=>[c,i?i*10+'%':'Rack',money(E.rate(d,c)),money(E.rate(d,c)*7)]))+'F4 = Return to desk';break;
+  html='<h3>'+resorts[d.code].toUpperCase()+' / '+d.code+'</h3><b>ROOM BLOCKING</b><br>'+(g.blocks?'Owner holds permitted.':'No owner room holds. Unit assignments are internal.')+' Engineering blocks permitted.<br><br><b>OWNER USE</b><br>Annual assessment '+money(g.assessment)+'. Odd and even owners pay '+money(g.assessment/2)+' every year, including off years.<br>Book within '+g.window+' weeks including this week. Cancel or change dates at least '+g.notice+' days before arrival. Saturday check-in, seven nights.<br>Fixed: deeded unit and week. Semi-annual: deeded week in odd or even resort years. Float: one week per year in the assigned season.<br>'+btn('Week colors / WK','go(33)')+'<br><br><b>DEPOSIT</b> '+(g.deposit?'First night at the booked rate':'No deposit')+' on paid stays. Record cancellation terms in section 3.<br><br><b>RENTAL RATES / NIGHT</b>'+table('Code|Discount|Night|7 nights',E.codes.map((c,i)=>[c,i?i*10+'%':'Rack',money(E.rate(d,c)),money(E.rate(d,c)*7)]))+'F4 = Return to desk';break;
  }
  case 35:{
   const reports=js.filter(x=>['deposit','fax'].includes(x.type));
@@ -910,10 +955,11 @@ function render(){
  }
  let clock=480+(d.actions*4)%840;
  let extra=page===13?btn('F2 Name search','go(19)','')+(o&&!o.successor?btn('F6 Edit contact','go(20,{owner:'+o.id+'})',''):''):'';
- $('#crt').innerHTML='<div class="bar"><div>SYS 9900<br>RESORT: <strong>'+state.code+'</strong></div><h2>'+(page===40?({2:'Name and address',3:'Guarantee and block',4:'Reservation note',6:'Check-in',7:'Check-out'})[ctx.part]:titles[page]).toUpperCase()+'</h2><div>'+date(start())+'<br>'+String(Math.floor(clock/60)%12||12).padStart(2,'0')+':'+String(clock%60).padStart(2,'0')+(clock>=720?' PM':' AM')+'</div></div><form>'+html+(prompt?'<div class="line"><label for="cmd">'+esc(prompt)+' ===&gt; </label><input id="cmd" '+(page===38?'inputmode="numeric" ':'')+'aria-label="'+esc(prompt)+'" value="'+esc(cmdValue)+'" placeholder=" " autocomplete="off"></div>':'')+'<div id="msg" role="status">'+esc(msg)+'</div><footer><button type="submit"><span>Enter</span> Submit</button>'+extra+btn('F3 Resort','resort()','')+btn('F4 Back','back()','')+btn('F12 Cancel','go(0)','')+'</footer></form>';
+ $('#crt').innerHTML='<div class="bar"><div>SYS 9900<br>RESORT: <strong>'+state.code+'</strong></div><h2>'+(page===40?({2:'Name and address',3:'Payment and block',4:'Reservation note',6:'Check-in',7:'Check-out'})[ctx.part]:titles[page]).toUpperCase()+'</h2><div>'+date(start())+'<br>'+String(Math.floor(clock/60)%12||12).padStart(2,'0')+':'+String(clock%60).padStart(2,'0')+(clock>=720?' PM':' AM')+'</div></div><form>'+html+(prompt?'<div class="line"><label for="cmd">'+esc(prompt)+' ===&gt; </label><input id="cmd" '+(page===38?'inputmode="numeric" ':'')+'aria-label="'+esc(prompt)+'" value="'+esc(cmdValue)+'" placeholder=" " autocomplete="off"></div>':'')+'<div id="msg" role="status">'+esc(msg)+'</div><footer><button type="submit"><span>Enter</span> Submit</button>'+extra+btn('F3 Resort','resort()','')+btn('F4 Back','back()','')+btn('F12 Cancel','go(0)','')+'</footer></form>';
  $('form').onsubmit=e=>{e.preventDefault();submit()};let el=$(focus||'#cmd')||$('form input,form select');if(el&&innerWidth>650){el.focus({preventScroll:true});el.select?.()}
  if(ctx.draft)for(const [k,v] of Object.entries(ctx.draft)){const input=$('#'+k);if(input)input.value=v}
- if([2,3,25].includes(page)&&$('#initials'))bind36();
+ if([2,3,25].includes(page)&&$('#rateCode'))bind36();
+ if($('#payTotals')&&$('#depPaid'))bindPayment37(d,r);
  globalThis.onTerminalRender?.();
 }
 function openGuide(){ctx.draft=Object.fromEntries([...document.querySelectorAll('#crt form input,#crt form select')].map(el=>[el.id,el.value]));go(37)}
@@ -999,7 +1045,7 @@ function submit(){
  }return commit(E.move(state,d,r?.id,u,+val('from'),+val('to')),7,{a:Math.max(start(),Math.min(r?.start??start(),start()+E.HORIZON-7))},'Room nights moved.');
  case 27:return commit(E.release(state,d,ctx.index),6,{},'Block released.');
  case 28:return change(c);
- case 30:return commit(E.cancel(state,d,r?.id),10,{},'Reservation cancelled.');
+ case 30:return commit(E.cancel(state,d,r?.id,val('cancelNote')),10,{},'Reservation cancelled.');
  case 32:ctx={q:val('archiveQuery'),offset:0};return render();
  case 35:if(!d.jobs.some(j=>j.page===35&&j.data.r===+c))return fail('Select a listed reservation number.');return go(36,{id:+c});
  case 36:if(!r||r.type==='EX'||(r.type==='EV'&&!r.fax))return go(35);return commit(E.exchange(state,d,r.id,{code:val('rescode'),ref:val('ref'),name:val('inname'),phone:val('inphone'),party:val('party')}),35,{},'Exchange posted for #'+r.id);
@@ -1054,7 +1100,7 @@ function top36(r,j){
  return section36('01  RESERVATION','<div class="resgrid">'+row+'</div><div id="rateguide">'+esc(referralWords[ref]||ref)+' / '+btn('Rate guide','openGuide()')+'</div>')+
  '<div class="reshelp">RT Owner · RV Owner rental · BT Home −50% · VT Away −30% · RR / R1–R5 · EX Exchange<br>Enter your signed-on initials. Change code before overriding price.</div>'+
  section36('02  GUEST',field('Name','guest',r?.name??(j?.type==='inbound'?j.data.name:''),26,80)+field('Address','resaddr',r?.address??member?.address??'',30,120)+field('Phone','resphone',r?.phone??member?.phone??'',16,25))+
- section36('03  GUARANTEE / BLOCK','Test card '+sel('card',E.cardOptions,r?.card||'NONE')+field('Room block','unit',r?.rooms[0]??'',3)+'RES # '+(r?.id||'ASSIGNED ON SAVE'))+
+ section36('03  PAYMENT / BLOCK',payment37(d,r,true)+'Test card '+sel('card',E.cardOptions,r?.card||'NONE')+field('Room block','unit',r?.rooms[0]??'',3)+'RES # '+(r?.id||'ASSIGNED ON SAVE'))+
  '<br>Enter = Save &nbsp; '+btn('Availability','openResAvailability()')+(page===3?' '+btn('Exchange reports','go(35)'):'');
 }
 function openResAvailability(){ctx.draft=Object.fromEntries([...document.querySelectorAll('#crt form input,#crt form select')].map(x=>[x.id,x.value]));go(5)}
@@ -1075,6 +1121,7 @@ function sync36(source){
   if(c==='BT')set('home',d.code);
  }
  if(['rateCode','type'].includes(source)||c!==oldCode)set('price',E.nightly(d,c).toFixed(2));
+ if($('#payTotals'))$('#payTotals').innerHTML=totals37(d,r,true);
  const a=findDate(val('arrival')),n=+val('nights');
  $('#endDate').textContent=a>=0&&Number.isInteger(n)&&n>0?date(a+n):'--/--/--';
  if(source==='owner'||source==='home'){
@@ -1083,7 +1130,7 @@ function sync36(source){
  }
 }
 function bind36(){
- for(const k of ['arrival','nights','rateCode','refer','type','owner','home']){
+ for(const k of ['arrival','nights','price','rateCode','refer','type','owner','home']){
   const input=$('#'+k);if(input)input[k==='refer'||k==='type'?'onchange':'oninput']=()=>sync36(k);
  }
  for(const k of ['refer','price','arrival','nights','rateCode','home']){
@@ -1099,7 +1146,7 @@ function save36(d,r,a,n,u){
  if(!(type==='Rental'?[...E.codes,'BT','VT']:type==='Owner'?['RT','RV']:['EX']).includes(stay))return fail('Check the stay type and code.');
  if(r?.owner&&+val('owner')!==r.owner)return fail('Owner account is fixed on this stay.');
  const owner=+val('owner'),home=val('home').toUpperCase(),member=state.db[stay==='BT'?d.code:home];
- const result=E.saveReservation(state,d,{name:val('guest')||(['BT','VT'].includes(stay)&&member?E.ownerBy(member,owner)?.name:''),type,stay,referral,rateCode:stay,price:+val('price'),owner,member:owner,home,start:a,n,unit:u,address:val('resaddr'),phone:val('resphone'),card:val('card')},r?.id);
+ const result=E.saveReservation(state,d,{name:val('guest')||(['BT','VT'].includes(stay)&&member?E.ownerBy(member,owner)?.name:''),type,stay,referral,rateCode:stay,price:+val('price'),owner,member:owner,home,start:a,n,unit:u,address:val('resaddr'),phone:val('resphone'),card:val('card'),...readPayment37()},r?.id);
  if(!result.ok)return fail(result.message);
  saved36(result.id,'Reservation saved. #'+result.id);
 }
@@ -1115,13 +1162,13 @@ function detail36(d,r,part=0){
  [['INIT',r.initials||'SYS'],['REFER',ref],['PRICE / NT',money(rate)],['START',date(r.start)],['NTS',r.rooms.length],['END',date(r.start+r.rooms.length)],['CODE',code]].map(([k,v])=>cell36(k,esc(v))).join('')+'</div>'+
  esc(referralWords[ref]||ref)+' / '+money(rate*r.rooms.length)+(r.member?' / '+esc(r.home)+' #'+r.member:'')+(r.owner||r.depositor?' / Owner '+(r.owner||r.depositor):'')+
  (r.agency?'<br>'+esc(r.agency)+' '+esc(r.ref||'')+(r.party?' / Party '+r.party:''):''));
- const guest=section36('02  NAME / ADDRESS',part===2?field('Guest name','guest',r.name,26,80)+field('Address','resaddr',r.address??owner?.address??'',30,120)+field('Phone','resphone',r.phone??owner?.phone??'',16,25):
- '<b>'+esc(r.name)+'</b><br>'+esc(r.address??owner?.address??'—')+' &nbsp; '+esc(r.phone??owner?.phone??''));
- const guarantee=section36('03  GUARANTEE / BLOCK','Test card &nbsp; '+(part===3?sel('card',E.cardOptions,r.card||'NONE'):esc(r.card||'NONE'))+'<br>Room block &nbsp; '+r.rooms.map((u,k)=>date(r.start+k).slice(0,5)+' '+u).join(' · ')+'<br><b>RES # '+r.id+'</b>');
+ const guest=section36('02  NAME / ADDRESS',part===2?field('Guest name','guest',r.name,26,80)+field('Address','resaddr',r.address??owner?.address??'',30,120)+field('Phone','resphone',r.phone??owner?.phone??'',16,25)+field('Email','editEmail',r.email||'',30,100):
+ '<b>'+esc(r.name)+'</b><br>'+esc(r.address??owner?.address??'—')+' &nbsp; '+esc(r.phone??owner?.phone??'')+(r.email?'<br>'+esc(r.email):''));
+ const guarantee=section36('03  PAYMENT / BLOCK',payment37(d,r,part===3)+'Test card &nbsp; '+(part===3?sel('card',E.cardOptions,r.card||'NONE'):esc(r.card||'NONE'))+'<br>Room block &nbsp; '+r.rooms.map((u,k)=>date(r.start+k).slice(0,5)+' '+u).join(' · ')+'<br><b>RES # '+r.id+'</b>');
  const notes=(r.notes||[]).map(x=>'<div class="audit">'+esc(x)+'</div>').join('');
  if(part)return top+guest+(part===3||part===6||part===7?guarantee:'')+(part===4?field('One line','resnote','',36,80):'')+notes+'<br>Enter = '+(part===6?'Check-in':part===7?'Check-out':'Save')+' / F4 = Back';
  if(!canEdit)return top+guest+guarantee+notes+'<br>Historical record — read only.';
- const menu=['Change','Name / address','Card / block','Add note','Room blocking','Check-in','Check-out','Cancel'];
+ const menu=['Change','Name / address','Payment / block','Add note','Room blocking','Check-in','Check-out','Cancel'];
  return top+guest+'<div class="resmenu">'+menu.map((label,i)=>btn((i+1)+' '+label,'reservationOption('+(i+1)+')')).join('')+'</div><b>RES # '+r.id+'</b> &nbsp; Room '+[...new Set(r.rooms)].join('/')+notes;
 }
 function reservationOption(choice){
@@ -1138,9 +1185,33 @@ function reservationOption(choice){
 }
 function submit36(d,r){
  const part=ctx.part;
- const result=part===6?E.checkin(state,d,r.id):E.revise(state,d,r.id,({2:'contact',3:'card',4:'note',7:'out'})[part],{name:val('guest'),address:val('resaddr'),phone:val('resphone'),card:val('card'),note:val('resnote')});
+ const result=part===6?E.checkin(state,d,r.id):E.revise(state,d,r.id,({2:'contact',3:'card',4:'note',7:'out'})[part],{name:val('guest'),address:val('resaddr'),phone:val('resphone'),card:val('card'),note:val('resnote'),...(part===3?{...readPayment37(),address:r.address??E.ownerBy(d,r.owner)?.address}:{}),...(part===2?{email:val('editEmail')}: {})});
  if(!result.ok)return fail(result.message);
- saved36(r.id,({2:'Name and address saved.',3:'Guarantee saved.',4:'Note added.',6:'Checked in.',7:'Checked out.'})[part]);
+ saved36(r.id,({2:'Name and address saved.',3:'Payment details saved.',4:'Note added.',6:'Checked in.',7:'Checked out.'})[part]);
+}
+
+function totals37(d,r,editing){
+ const rate=r?stayFor(r):'RR',code=editing?val('rateCode').toUpperCase():rate;
+ const t=E.paymentSummary(d,code,editing?val('nights'):r.rooms.length,editing?val('price'):r.price??E.nightly(d,rate),$('#depPaid')?val('depPaid'):r?.depositPaid||0);
+ if(!t||!Number.isFinite(t.paid))return 'Check price, nights and deposit.';
+ return '<div class="depline">'+(t.first?'FIRST NIGHT':'NO DEPOSIT')+'</div><div class="depgrid">'+
+ [['Rack total',t.rack],['Booked total',t.total],['Dep required',t.required],['Dep paid',t.paid],['Dep due',t.due],['Balance',t.balance]].map(([label,value])=>'<div>'+label+' <b>'+money(value)+'</b></div>').join('')+'</div>'+
+ (t.paid>t.required?'<mark>Check deposit paid.</mark>':'');
+}
+function payment37(d,r,edit){
+ const code=r?.confirmation||'0';
+ return '<div id="payTotals">'+(edit?'':totals37(d,r,false))+'</div>'+
+ (edit?field('Deposit paid $','depPaid',(r?.depositPaid||0).toFixed(2),8)+field('Cancel terms','cancelNote',r?.cancelNote||'',32,100)+field('Email','resEmail',r?.email||'',30,100)+field('Confirmation','confirmCode',code,1)+'0 None &nbsp; 1 Mail &nbsp; 2 Email<br><small>Fictional addresses only. Delivery simulated.</small><br>':
+ 'Cancel terms &nbsp; '+esc(r.cancelNote||'—')+'<br>Email &nbsp; '+esc(r.email||'—')+'<br>Confirmation &nbsp; '+esc(code)+' '+esc(['None','Mail','Email'][code])+'<br>')+
+ (r?.confirmations||[]).map(x=>'<div class="audit">'+esc(x)+'</div>').join('');
+}
+function readPayment37(){return {depositPaid:val('depPaid'),cancelNote:val('cancelNote'),email:val('resEmail'),confirmation:val('confirmCode')}}
+function bindPayment37(d,r){
+ const update=()=>{$('#payTotals').innerHTML=totals37(d,r,page!==40)};
+ $('#depPaid').oninput=update;
+ for(const k of ['depPaid','confirmCode'])$('#'+k).onfocus=()=>$('#'+k).select();
+ $('#depPaid').inputMode='decimal';$('#confirmCode').inputMode='numeric';$('#resEmail').inputMode='email';
+ update();
 }
 
 </script>
