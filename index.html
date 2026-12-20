@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timeshare 9900</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e1625;color:#edf6fe;font:16px 'Courier New',monospace}main{width:min(1370px,95%);margin:3vh auto}header{position:relative;height:clamp(140px,19vh,210px);overflow:hidden;border:2px solid #40516a;border-radius:10px 10px 0 0;background:#28274c}canvas{width:100%;height:100%;image-rendering:pixelated}nav{position:absolute;right:14px;top:13px;display:flex;gap:8px}button,input,select{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0}nav button,.next{background:#11192fee;border:1px solid #8289a7;padding:7px 11px;border-radius:4px;font:bold 14px monospace}button:hover,button:focus-visible{background:#355276;color:white}section{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;margin-top:20px}article{background:#202e40;padding:10px;border:1px solid #45546a;border-radius:9px;box-shadow:0 5px #070d17;min-width:0;container-type:inline-size}
+#crt{background:radial-gradient(ellipse at center,#082124,#031316);border:3px solid #080e19;border-radius:6px;display:flex;flex-direction:column;min-height:100%;padding:1.2em 1.45em;line-height:1.49;font-size:1.94cqw;color:#75ff9c;text-shadow:0 0 6px #43ff9644;position:relative}
+#crt:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,#0104161a 2px 3px);pointer-events:none}
+.row,footer,.bar{display:flex;justify-content:space-between;align-items:center;gap:.5em}h2,h3,p{margin:0}h2{font-size:1.16em;color:white;letter-spacing:.055em;text-align:center}b,label,.bar,footer{color:#62e2ef}strong,h3,.num{color:#ffdc79}h3{font-size:1em;letter-spacing:.06em;margin-bottom:.65em}.bar{border-bottom:1px dashed #367678;padding-bottom:.85em;margin-bottom:1.15em}.menu{display:grid;grid-template-columns:1fr 1fr;gap:1.25em 2em;margin:.5em 0 1.4em}.menu button{display:block;width:100%;text-align:left;line-height:1.82}.num{display:inline-block;width:3.4ch;color:#f6ffff}.menu button:hover,.menu button:focus-visible,footer button:hover,.link:hover{background:#74ffac;color:#062120;text-shadow:none}.menu button:hover span{color:inherit}
+input,select{outline:none;border-bottom:1px solid #5ab68c;color:#83ffa8;border-radius:0;max-width:100%;cursor:text}input:focus,select:focus{background:#124238;border-color:#95ffba}option{background:#082124}form{display:flex;flex-direction:column;flex:1}#msg{margin-top:auto;padding-top:1em;min-height:2.6em}mark{background:#ffdc79;color:#112328}footer{border-top:1px dashed #367678;padding-top:.8em;margin-top:.4em;flex-wrap:wrap}footer button{white-space:nowrap}footer span{color:white}.field{display:inline-block;width:19ch}.line{margin:.4em 0}table{text-align:left;font:inherit;border-collapse:collapse;width:100%;margin:1em 0}th{color:#fff}td,th{padding:.16em 0}tr:hover td{background:#133539}.link{text-decoration:underline;text-underline-offset:3px}#cmd{width:12ch}#cmd:focus:placeholder-shown{background:linear-gradient(90deg,#79ffa3 1ch,#124238 1ch);caret-color:transparent}
+aside{background:repeating-linear-gradient(transparent 0 26px,#72869c24 26px 27px),#fff2d1;color:#202c40;border-radius:5px;box-shadow:0 4px #c6b998,0 8px #070e1a;padding:26px 19px 18px;position:relative;display:flex;flex-direction:column}aside:before{content:'';position:absolute;left:6%;right:6%;top:-6px;height:16px;background:repeating-linear-gradient(90deg,#182435 0 2px,#8793a1 2px 5px,#253448 5px 7px,transparent 7px 21px)}aside h2{font:bold 23px 'Courier New';color:#202c40}small{font:bold 13px monospace;letter-spacing:.04em}.stamp{color:#ac472e;transform:rotate(-5deg);border:2px solid;padding:3px 5px}.progress{display:flex;gap:5px;margin:12px 0}.progress i{height:6px;flex:1;background:#cfc6ac}.progress i.yes{background:#24745f}.job{width:100%;text-align:left;font:bold 16px/1.3 'Courier New';padding:11px 3px;display:flex;gap:10px;border-bottom:1px dashed #9f9581}.job:before{content:'';border:2px solid;width:14px;height:14px;flex:none;text-align:center;line-height:14px}.done:before{content:'✓'}.done{color:#317259;text-decoration:line-through}.job:hover,.job:focus-visible{color:#17253b;background:#ffe395}.memo{font:16px/1.42 Arial;margin:15px 0;color:#354363}.memo small{color:#a3442c;display:block;margin-bottom:5px}.next{margin-top:auto;padding:12px;background:#25364d;color:white}.next:hover{background:#395476}.bottom{margin:18px 0;color:#a4b7cf;font-size:14px}.bottom button{padding:5px}.lamp{color:#75ffa6}
+@media(max-width:1040px){section{grid-template-columns:1fr}aside{margin-top:8px}main{max-width:880px}}
+@media(max-width:650px){main{margin:8px auto;width:98%}header{height:120px}nav{top:5px;right:5px}nav button{font-size:12px;padding:4px}section{margin-top:9px}article{padding:4px}#crt{font-size:clamp(14px,3.65cqw,17px);padding:10px}.menu{grid-template-columns:1fr;gap:10px}aside{order:2}.menu button{line-height:2}.bar{flex-wrap:wrap}.bar h2{order:3;width:100%}.wide{overflow:auto}table{min-width:63ch}footer{justify-content:start;gap:12px}#cmd{width:8ch}.bottom{font-size:12px}.field{width:15ch}.line input{max-width:52%}}
+</style>
+<main><header><canvas aria-label="Timeshare 9900 — sunset over the resort"></canvas><nav><button id="sound">♪ Sound off</button><button onclick="go(16)">? Help</button></nav></header>
+<section><article><div id="crt"></div></article><aside></aside></section>
+<div class="row bottom"><span><span class="lamp">●</span> <span id="saved">Online</span></span><button onclick="go(17)">Restart shift</button></div></main>
+<script>
+const $=s=>document.querySelector(s)
+function landscape(){
+ const cv=$('canvas'),w=cv.width=Math.round(cv.clientWidth/2),h=cv.height=Math.round(cv.clientHeight/2),ctx=cv.getContext('2d'),sea=Math.floor(h*.72)
+ let seed=18,rand=()=> (seed=seed*16807%2147483647)/2147483647
+ function rect(x,y,a,b,c){ctx.fillStyle=c;ctx.fillRect(Math.floor(x),Math.floor(y),Math.ceil(a),Math.ceil(b))}
+ let sky=['#333262','#514178','#744e8b','#9c5891','#c3648a','#e87784','#fa9081','#ffb278','#ffcd84']
+ for(let i=0;i<9;i++)rect(0,i*sea/9,w,sea/9+1,sky[i])
+ for(let i=0;i<w/4;i++)rect(rand()*w,rand()*sea,2+rand()*23,1+rand()*2,'#ffb1a529')
+ const sun=w*.61,R=h*.18
+ for(let i=-Math.floor(R);i<R;i++){let dx=Math.sqrt(R*R-i*i);if(i<2||i%4)rect(sun-dx,sea-R*.64+i,2*dx,1,'#ffe293')}
+ for(let i=0;i<w;i++)rect(i,sea-3-Math.sin(i/25)*3-Math.sin(i/9)*1.4,1,9,'#724b79')
+ rect(0,sea,w,h,'#315688')
+ for(let i=0;i<w*1.6;i++){let x=rand()*w,y=rand()*(h-sea);rect(x,sea+y,rand()*10,1,Math.abs(x-sun)<rand()*30?'#ffba83':y<5?'#ad749d':'#5588a5')}
+ let dark='#101a37'
+ for(let j=0;j<6;j++){let x=w*.72+j*26,y=sea-[18,28,39,30,22,29][j];rect(x,y,28,sea-y+3,'#302e59');rect(x-2,y-2,31,3,dark);for(let v=y+3;v<sea;v+=7){rect(x,v+4,28,2,dark);for(let a=2;a<26;a+=5)rect(x+a,v,3,4,rand()<.62?'#ffba73':'#786194')}}
+ function palm(x,y,t){
+ for(let i=0;i<t;i++)rect(x+i*i/t*.16,y-i,2+i/t,2,dark)
+ x+=t*.16;y-=t
+ for(let dir of [-1,1])for(let k=0;k<4;k++)for(let i=0;i<t*(.47-k*.06);i++){
+ let z=i/t;rect(x+dir*i,y+t*(z*z*2-z*(.5+k*.58)),2,1+rand()*t*.088,dark)}
+ }
+ for(let x=w*.675;x<w;x++)rect(x,sea+5-Math.sin(x/12)*2-(x-w*.675)*.07,1,h,dark)
+ for(let [x,t] of [[.705,.39],[.794,.32],[.89,.52],[.94,.38],[.98,.61],[.03,.54],[.065,.37]])palm(w*x,sea+7,h*t)
+ for(let i=0;i<w*.33;i++)rect(rand()*w*.37,sea-rand()*5,6,h,dark)
+ for(let x=0;x<w*.56;x++)rect(x,0,1,h,'rgba(12,17,49,'+(.8-.8*(x/w/.56)**3)+')')
+ const glyph={T:'11111/00100/00100/00100/00100/00100/00100',I:'111/010/010/010/010/010/111',M:'10001/11011/11111/10101/10001/10001/10001',E:'11111/10000/10000/11110/10000/10000/11111',S:'01111/10000/10000/01110/00001/00001/11110',H:'10001/10001/10001/11111/10001/10001/10001',A:'01110/10001/10001/11111/10001/10001/10001',R:'11110/10001/10001/11110/10100/10010/10001',9:'01110/10001/10001/01111/00001/00001/11110',0:'01110/10001/10011/10101/11001/10001/01110'}
+ let s=Math.min(w/153,h/13),y=h*.51-3.5*s
+ for(let shadow of [1,0]){let x=w*.045;for(let ch of 'TIMESHARE 9900'){if(ch==' '){x+=s*2;continue}let rows=glyph[ch].split('/');rows.forEach((l,i)=>[...l].forEach((b,j)=>{if(+b)rect(x+j*s+shadow,y+i*s+shadow*2,s,s,shadow?'#151537':+ch>=0?'#ffbd60':'#fff5dc')}));x+=s*(rows[0].length+1)}}
+}
+new ResizeObserver(landscape).observe($('canvas'))
+const resorts={PAL:'Palm Cove',BAY:'Bay Terrace',DUN:'Dune Point'}
+let state,page=0,stack=[],ctx={},sound=false,audio,msg='',error=false
+const titles=['Main Front Desk Menu','Reservation search','New reservation','Exchange inbound','Change reservation','Availability search','Room blocking','Room assignments','Arrivals list','In-house guests','Reservation register','Shift log','Account directory','Owner master record','Rental agreements','Shift report','Keyboard help','Restart shift','Reservation detail','Owner name search','Update contact','Account notes','Owner history','Post payment','Rental agreement','Edit reservation','Move room nights','Change room block']
+const date=n=>new Date(Date.UTC(2001,6,7+state.day*7+n)).toISOString().slice(2,10).replace(/(..)-(..)-(..)/,'$2/$3/$1')
+function setup(day=0,code='PAL',total=0){
+ state={day,code,total,db:{}}
+ Object.keys(resorts).forEach((k,index)=>{
+ let u=101+100*index,units=Array.from({length:6},(_,i)=>u+i)
+ let names=['Ellis, Mae','Garcia, Luis','Park, Mina','Reed, Joan','Bell, Dana','Hill, Rob','Ford, Alma','Lane, Theo'].map((_,i,a)=>a[(i+day+index)%a.length])
+ let owners=names.slice(0,3).map((name,i)=>({id:7101+i,name,address:42+i+' Harbor Dr, Fairview, CA',phone:'555-010'+i,balance:i?0:245,notes:[],history:['06/10/00  Owner stay','01/08/01  Banked week with RCI'],agreement:'Inactive',unit:u+i}))
+ let res=[]
+ function add(id,i,a,n,t,rooms){res.push({id,name:names[i],start:a,type:t,rooms:rooms||Array(n).fill(u+i),in:false,owner:t=='Owner'?7101+i:null})}
+ add(4001,0,0,7,'Owner',[u,u,u,u+1,u+1,u+1,u+1])
+ add(4002,3,3,4,'Rental',Array(4).fill(u))
+ add(4003,1,0,3,'Owner')
+ add(4004,2,7,7,'Owner')
+ add(4005,4,0,7,'RCI',Array(7).fill(u+3))
+ add(4006,5,0,7,'Rental',Array(7).fill(u+3))
+ add(4007,6,0,2,'II',Array(2).fill(u+5))
+ state.db[k]={units,res,owners,blocks:[{unit:u+4,start:0,n:7,reason:'Stale hold'}],names,actions:0,log:[]}
+ })
+}
+try{state=JSON.parse(localStorage.ts9900v1)}catch{}if(!state)setup()
+const db=()=>state.db[state.code],esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+function jobs(){
+ let {res,units:u,blocks,owners,names}=db(),r=id=>res.find(x=>x.id==id),full=(x,a,n)=>x.start==a&&x.rooms.length==n&&new Set(x.rooms).size==1&&!!x.rooms[0]&&free(x.rooms[0],a,n,x)
+ return [
+ ['Keep one room all week','#4001 • '+owners[0].name+' has a split stay. Move #4002 to '+u[5]+', put #4001 in '+u[0]+' all week, then move #4002 to '+u[1]+'.',7,full(r(4001),0,7)&&full(r(4002),3,4)&&r(4002).rooms[0]!=u[5]],
+ ['Resolve the overbook','Two bookings share '+u[3]+'. The hold on '+u[4]+' expired. Release it in 6, then move one guest in 7. Keep both stays intact.',6,full(r(4005),0,7)&&full(r(4006),0,7)&&!blocks.some(b=>b.reason=='Stale hold')],
+ ['Correct the arrival week','#4004 should arrive '+date(0)+' for 7 nights in '+u[2]+'. Edit the reservation date and unit.',25,full(r(4004),0,7)&&r(4004).rooms[0]==u[2]],
+ ['Enter an II inbound',names[7]+' • '+date(2)+' for 5 nights. Book unit '+u[5]+' through Interval International (II).',3,res.some(x=>x.type=='II'&&x.name.toLowerCase()==names[7].toLowerCase()&&full(x,2,5)&&x.rooms[0]==u[5])],
+ ['Block the missed week','Maintenance needs '+u[0]+' from '+date(7)+' for 7 nights. Place a maintenance block.',6,blocks.some(b=>b.unit==u[0]&&b.start==7&&b.n==7&&b.reason=='Maintenance')],
+ ['Settle fees & check in','Account 7101 • Post the $245 fee payment in 13 (P). Check in #4001 with C in arrivals.',13,!owners[0].balance&&r(4001).in]
+ ]}
+function free(u,a,n,skip){return db().units.includes(+u)&&!db().blocks.some(b=>b.unit==u&&a<b.start+b.n&&a+n>b.start)&&!db().res.some(x=>x!==skip&&x.rooms.some((v,i)=>v==u&&i+x.start>=a&&i+x.start<a+n))}
+function status(x){return x.in?'IN HOUSE':x.rooms.some((u,i)=>!free(u,x.start+i,1,x))?'CONFLICT':new Set(x.rooms).size>1?'SPLIT':'BOOKED'}
+function beep(hz=680){if(!sound)return;audio??=new AudioContext();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=hz;g.gain.value=.045;o.connect(g).connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.075);o.stop(audio.currentTime+.08)}
+$('#sound').onclick=()=>{sound=!sound;$('#sound').innerText='♪ Sound '+(sound?'on':'off');beep()}
+function go(p,c={}){if(p===0)stack=[];else stack.push([page,ctx]);page=p;ctx=c;msg='';render()}
+function back(){[page,ctx]=stack.pop()||[0,{}];msg='';render()}
+function fail(s){beep(160);$('#msg').innerHTML='<mark>'+esc(s)+'</mark>'}
+function save(s,p=0,c={}){let d=db();stack=[];page=0;ctx={};d.actions++;d.log.unshift(s);beep(950);go(p,c);$('#msg').textContent=s}
+function job(i){let j=jobs()[i];go(j[2],{job:i,id:i==2?4004:undefined,owner:i==5?7101:undefined})}
+const btn=(s,a,cl='link')=>'<button type="button" class="'+cl+'" onclick="'+a+'">'+s+'</button>'
+const inp=(k,v='',n=12,m=n)=>'<input autocomplete="off" aria-label="'+k+'" id="'+k+'" maxlength="'+m+'" style="width:'+n+'ch" value="'+esc(v)+'">'
+const field=(l,k,v,n,m)=>'<div class="line"><label class="field" for="'+k+'">'+l+'</label>'+inp(k,v,n,m)+'</div>'
+const table=(head,rows)=>'<div class="wide"><table><tr>'+head.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table></div>'
+const sel=(id,values,v)=>'<select aria-label="'+id+'" id="'+id+'">'+values.map(x=>'<option '+(x===v?'selected':'')+'>'+x+'</option>').join('')+'</select>'
+function render(){
+ let d=db(),o=d.owners.find(x=>x.id==ctx.owner),r=d.res.find(x=>x.id==ctx.id),js=jobs(),score=js.filter(x=>x[3]).length,i=ctx.job??js.findIndex(x=>!x[3]),html='',extra='',prompt='',focus='',a=ctx.a??0
+ try{localStorage.ts9900v1=JSON.stringify(state);$('#saved').textContent='Connected  /  Saved locally'}catch{$('#saved').textContent='Session only'}
+ $('aside').innerHTML='<div class="row"><h2>Shift log</h2><small class="stamp">SHIFT '+String(state.day+1).padStart(2,'0')+'</small></div><div class="progress">'+js.map(j=>'<i class="'+(j[3]?'yes':'')+'"></i>').join('')+'</div><div class="row"><small>'+resorts[state.code].toUpperCase()+'</small><small>'+score+' / 6 DONE</small></div>'+js.map((j,k)=>btn(j[0],'job('+k+')','job '+(j[3]?'done':''))).join('')+'<div class="memo"><small>'+(i<0?'ALL CLEAR':'DESK NOTE  /  '+(i+1))+'</small>'+esc(js[i]?.[1]||'Everything balances. Close this shift to start the next week.')+'</div>'+btn(score==6?'Close shift':'View shift report','go(15)','next')
+ let ownerLine=o?'<h3>'+o.id+' &nbsp; '+esc(o.name)+'</h3>':''
+ let dates=(start=0,n=7,u='')=>field('Arrival MM/DD/YY','arrival',date(start),8)+field('Nights','nights',n,2)+field('Unit','unit',u,3)
+ let codes=(s,fn='action')=>s.split(' ').map(x=>btn(x,fn+"('"+x[0]+"')")).join(' &nbsp; ')
+ switch(page){
+ case 0:
+ html='<div class="menu">'+[['RESERVATIONS',1,2,3,4],['INVENTORY',5,6,7],['FRONT DESK',8,9,10,11],['OWNER SERVICES',12,13,14,15]].map(([l,...ids])=>'<div><h3>'+l+'</h3>'+ids.map(n=>btn('<span class="num">'+String(n).padStart(2,'0')+'</span>'+titles[n],'go('+n+')','')).join('')+'</div>').join('')+'</div>'
+ prompt='Selection or command';break
+ case 1:case 4:prompt='Reservation number';break
+ case 2:case 3:case 25:
+ html=field('Guest (Last, First)','guest',r?.name??(ctx.job==3?d.names[7]:''),26)+(r?.owner?'Owner #'+r.owner:'<label class="field">Stay type</label>'+sel('type',page==3?['RCI','II']:['Rental','RCI','II'],r?.type)) + dates(r?.start,r?.rooms.length,r?.rooms[0])+'<br>Enter = Save entire stay &nbsp; '+btn('Check availability','go(5)');break
+ case 5:case 7:
+ if(page==5)html=field('Start MM/DD/YY','arrival',date(a),8)+field('Nights','nights',ctx.n||7,2)+'Enter = Search &nbsp; '+btn('New rental','go(2)')+' &nbsp; '+btn('New inbound','go(3)')
+ else html='Select a reservation number to reassign its room nights.'
+ html+=table('Unit|'+Array.from({length:7},(_,j)=>date(a+j).slice(0,5)).join('|')+(page==5?'|Free':''),d.units.map(u=>[u,...Array.from({length:7},(_,j)=>{
+ let list=d.res.filter(x=>x.rooms[a+j-x.start]==u);return list.length>1?'<mark>!!</mark>':list.length?btn(list[0].id,'go(26,{id:'+list[0].id+'})'):free(u,a+j,1)?' · ':'<strong>BLK</strong>'}),...(page==5?[free(u,a,ctx.n||7)?'YES':'—']:[])]))
+ html+='<b>· Open &nbsp; !! Overbook &nbsp; BLK Blocked</b> &nbsp; '+btn(a?'First week':'Next week','ctx.a='+(a?0:7)+';render()')+'<br>'+d.res.map(x=>btn(x.id,'go(26,{id:'+x.id+'})')+' '+esc(x.name.split(',')[0])).join(' &nbsp; ')
+ if(page==7)prompt='Move reservation';break
+ case 6:
+ html=table('Unit|From|Nights|Reason|Action',d.blocks.map((b,k)=>[b.unit,date(b.start),b.n,b.reason,btn('Release','go(27,{index:'+k+'})')]))+'<h3>NEW BLOCK</h3>'+dates()+'<label class="field">Reason</label>'+sel('reason',['Maintenance','Owner hold'])+'<br>Enter = Block room';break
+ case 8:case 9:case 10:
+ if(page==8)html='Arrival '+inp('arrival',date(a),8)+' &nbsp; Status '+sel('filter',['ALL','BOOKED','CONFLICT','IN HOUSE','SPLIT'],ctx.filter)+' &nbsp; <button>Apply</button><br><br>'
+ html+='<b>2=Edit &nbsp; 5=Display &nbsp; C=Check-in &nbsp; M=Move</b>'
+ let list=d.res.filter(x=>page==10||(page==9?x.in:x.start==a&&(!ctx.filter||ctx.filter=='ALL'||ctx.filter==status(x))))
+ html+=table('Opt|Res #|Unit|Guest / Owner|Type|Nts|Status',list.map(x=>['<input aria-label="Action '+x.id+'" class="opt" data-id="'+x.id+'" maxlength="1" style="width:2ch">',btn(x.id,'go(18,{id:'+x.id+'})'),x.rooms[0],esc(x.name),x.type,x.rooms.length,status(x)=='CONFLICT'?'<mark>CONFLICT</mark>':status(x)]))
+ if(!list.length)html+='No matching stays.';else focus='.opt';break
+ case 11:html=js.map((x,k)=>'<p>'+btn((x[3]?'[X] ':'[ ] ')+x[0],'job('+k+')')+'<br>'+esc(x[1])+'</p><br>').join('');break
+ case 13:if(!o){prompt='Owner account #';html='Press F2 to find an owner by name.';break}
+ html=ownerLine+'<b>Mailing address &nbsp;</b>'+esc(o.address)+'<br><b>Phone &nbsp;</b>'+esc(o.phone)+'<br><b>Maintenance fees &nbsp;</b>$'+o.balance.toFixed(2)+(o.balance?' <mark>DELINQUENT</mark>':' CURRENT')+'<br><br>'+codes('N=Notes O=History A=Availability P=Payment')+table('Opt|Unit|Interval|Week|Agreement',[[inp('cmd','',2,1),o.unit,'Deeded','27',btn(o.agreement,'go(24,{owner:'+o.id+'})')]])
+ break
+ case 12:case 14:case 19:
+ html='Name '+inp('query',ctx.q||'',24)+' &nbsp; <button>Search</button>'+table('Account|Name|Balance|Rental',d.owners.filter(x=>x.name.toLowerCase().includes((ctx.q||'').toLowerCase())).map(x=>[btn(x.id,'go('+(page==14?24:13)+',{owner:'+x.id+'})'),esc(x.name),'$'+x.balance, x.agreement]))
+ prompt='Select account';focus='#query';break
+ case 15:
+ html='<h3>'+score+'/6 TASKS COMPLETE</h3>Transactions &nbsp; '+d.actions+'<br>Company points &nbsp; '+(state.total+score*100)+'<br><br>'+d.log.slice(0,9).map(esc).join('<br>')+'<br><br>'+(score==6?'Enter = Close week and start another shift at this resort. This resets all three practice desks.':'F4 = Return to desk');break
+ case 16:html='Type a menu number and press Enter, or click any menu item.<br><br>Start with 7. Numbers in the grid are reservations. Each column is one night. Select a number to move all or part of that stay.<br><br>In 8, tab to a row, type C and press Enter to check in. In 13, press F2 to search by name. Blank search lists all owners.<br><br>Type PAL, BAY or DUN at the main prompt and press F3. Each office has its own practice week.<br><br>Each solved item earns 100 points. Take your time.';break
+ case 17:html='<mark>Restart this desk and lose its changes?</mark><br>Enter = Restart &nbsp; F12 = Cancel';break
+ case 18:case 26:
+ html='<h3>#'+r.id+' &nbsp; '+esc(r.name)+' &nbsp; '+status(r)+'</h3>'+r.type+' &nbsp; '+date(r.start)+' – '+date(r.start+r.rooms.length)+' &nbsp; '+r.rooms.length+' nights<br><br>'+r.rooms.map((u,i)=>date(r.start+i).slice(0,5)+' '+u).join(' &nbsp; ')+'<br><br>'
+ if(page==26)html+=field('New unit','unit','',3)+field('From night','from',1,2)+field('Through night','to',r.rooms.length,2)+'Enter = Move nights'
+ else{html+=codes('2=Edit C=Check-in M=Move');prompt='Action'}break
+ case 20:html=field('Name','name',o.name,26)+field('Address','address',o.address,40)+field('Phone','phone',o.phone,18);break
+ case 21:html=ownerLine+o.notes.map(esc).join('<br>')+field('Add note','note','',44,120);break
+ case 22:html=ownerLine+o.history.map(esc).join('<br>');break
+ case 23:html=ownerLine+'Fees due $'+o.balance.toFixed(2)+field('Payment $','amount',o.balance,8)+'Enter = Post simulated payment';break
+ case 24:html=ownerLine+'Rental agreement &nbsp; '+sel('agreement',['Active','Inactive'],o.agreement)+'<br>Enter = Save';break
+ case 27:html='Release block on unit '+d.blocks[ctx.index].unit+'?<br>Enter = Confirm';break
+ case 28:html=Object.entries(resorts).map(([k,v])=>btn(k+' — '+v,"change('"+k+"')")).join('<br>');prompt='Resort code'
+ }
+ let clock=480+d.actions*4
+ extra=page==13?btn('F2 Name search','go(19)','')+(o?btn('F6 Edit contact','go(20,{owner:'+o.id+'})',''):''):''
+ $('#crt').innerHTML='<div class="bar"><div>SYS 9900<br>RESORT: <strong>'+state.code+'</strong></div><h2>'+(titles[page]||'Change resort').toUpperCase()+'</h2><div>'+date(0)+'<br>'+String(Math.floor(clock/60)%12||12).padStart(2,'0')+':'+String(clock%60).padStart(2,'0')+(clock%1440>=720?" PM":" AM")+"</div></div><form>"+html+(prompt?'<div class="line"><label for="cmd">'+prompt+' ===> </label><input id="cmd" aria-label="'+prompt+'" placeholder=" " autocomplete="off"></div>':'')+'<div id="msg" role="status"></div><footer><button><span>Enter</span> Submit</button>'+extra+btn('F3 Resort','resort()','')+btn('F4 Back','back()','')+btn('F12 Cancel','go(0)','')+'</footer></form>'
+ $('form').onsubmit=e=>{e.preventDefault();submit()}
+ let el=$(focus||'#cmd')||$('form input,form select')
+ if(el&&innerWidth>650){el.focus({preventScroll:true});el.select?.()}
+}
+const val=k=>$('#'+k)?.value.trim()||''
+function change(k){if(!resorts[k])return fail('Use PAL, BAY or DUN');state.code=k;go(0)}
+function resort(){let k=val('cmd').toUpperCase();if((page==0||page==28)&&k)change(k);else go(28)}
+function action(c,id=ctx.id){
+ let d=db(),r=d.res.find(x=>x.id==id)
+ if(page==13){let p={N:21,O:22,A:5,P:23}[c];return p?go(p,{owner:ctx.owner}):fail('Use N, O, A or P')}
+ if(!r)return fail('Reservation not found')
+ if(c=='5')return go(18,{id})
+ if(r.in)return fail('Guest already in house')
+ if(c=='2'||c=='M')return go(c=='2'?25:26,{id})
+ if(c!='C')return fail('Use 2, 5, C or M')
+ if(r.start||status(r)!='BOOKED')return fail('Check date, conflicts and split nights first')
+ let o=d.owners.find(x=>x.id==r.owner)
+ if(o?.balance)return fail('Fees outstanding on account '+o.id)
+ if(([4001,4002].includes(+id)&&!jobs()[0][3])||(+id==4004&&!jobs()[2][3]))return fail('Resolve room assignments and wrong week before locking these stays')
+ r.in=true;o?.history.unshift(date(0)+'  Checked in #'+id);save('Checked in #'+id,8)
+}
+function submit(){
+ let d=db(),c=val('cmd').toUpperCase(),o=d.owners.find(x=>x.id==ctx.owner),r=d.res.find(x=>x.id==ctx.id),u=+val('unit'),n=+val('nights'),a=Array.from({length:14},(_,i)=>date(i)).indexOf(val('arrival'))
+ beep()
+ switch(page){
+ case 0:if(resorts[c])return change(c);if(+c>=1&&+c<=15&&Number.isInteger(+c))return go(+c);return fail('Select 1–15 or use a resort code')
+ case 1:case 4:case 7:if(!d.res.some(x=>x.id==+c))return fail('Reservation not found');return go(page==1?18:page==4?25:26,{id:+c})
+ case 2:case 3:case 5:case 6:case 25:{
+ if(a<0||!Number.isInteger(n)||n<1||n+a>14)return fail('Select nights within '+date(0)+' – '+date(13))
+ if(page==5){ctx={a,n};return render()}
+ if(r?.in)return fail('In-house stay locked')
+ if(!free(u,a,n,r))return fail('Invalid or occupied unit. Check availability.')
+ if(page==6){d.blocks.push({unit:u,start:a,n,reason:val('reason')});return save('Room '+u+' blocked')}
+ if(!val('guest'))return fail('Enter guest name')
+ if(!r){r={id:4001+d.res.length,in:false};d.res.push(r)}
+ Object.assign(r,{name:r.owner?d.owners.find(x=>x.id==r.owner).name:val('guest'),start:a,rooms:Array(n).fill(u),type:val('type')||'Owner'})
+ return save('Saved #'+r.id+' in '+u)}
+ case 8:case 9:case 10:{
+ let opt=[...document.querySelectorAll('.opt')].find(e=>e.value)
+ if(opt)return action(opt.value.toUpperCase(),+opt.dataset.id)
+ if(page==8){if(a<0)return fail('Enter date within current fortnight');ctx={a,filter:val('filter')};return render()}return back()}
+ case 13:if(o)return action(c)
+ case 12:case 14:case 19:
+ if(!c&&page!=13){ctx.q=val('query');return render()}
+ if(!d.owners.some(x=>x.id==+c))return fail('Account not found. Use F2 in Owner Master.')
+ return go(page==14?24:13,{owner:+c})
+ case 15:if(!jobs().every(x=>x[3]))return back();setup(state.day+1,state.code,state.total+600);return go(0)
+ case 17:{stack=[];let prev=state;setup(state.day,state.code,state.total);prev.db[prev.code]=db();state=prev;return go(0)}
+ case 18:return action(c)
+ case 20:if(!val('name'))return fail('Enter name');Object.assign(o,{name:val('name'),address:val('address'),phone:val('phone')});d.res.filter(x=>x.owner==o.id).forEach(x=>x.name=o.name);break
+ case 21:if(!val('note'))return fail('Enter note');o.notes.unshift(date(0)+' '+val('note'));break
+ case 23:{let amount=+val('amount');if(!/^\d+(\.\d{1,2})?$/.test(val('amount'))||amount<=0||amount>o.balance)return fail('Check payment amount');o.balance=+(o.balance-amount).toFixed(2);o.history.unshift(date(0)+'  Payment $'+amount.toFixed(2));break}
+ case 24:o.agreement=val('agreement');break
+ case 26:{let f=+val('from'),t=+val('to');if(r.in||!Number.isInteger(f)||!Number.isInteger(t)||f<1||t<f||t>r.rooms.length||!free(u,r.start+f-1,t-f+1,r))return fail('Check room, night range and availability')
+ r.rooms.fill(u,f-1,t);return save('Moved #'+r.id+' to '+u,7)}
+ case 27:d.blocks.splice(ctx.index,1);return save('Room released',6)
+ case 28:return change(c)
+ default:return back()
+ }
+ save('Account '+o.id+' updated',13,{owner:o.id})
+}
+document.addEventListener('keydown',e=>{
+ let fn={F3:resort,F4:back,F12:()=>go(0),Escape:back}
+ if(page==13){fn.F2=()=>go(19);if(ctx.owner)fn.F6=()=>go(20,{owner:ctx.owner})}
+ if(fn[e.key]){e.preventDefault();fn[e.key]()}
+ else if(e.key=='Enter'&&e.target.tagName!='BUTTON'){e.preventDefault();submit()}
+ else if(e.key.length==1&&!e.ctrlKey&&!e.metaKey&&e.target.tagName=='BODY'&&$('#cmd'))$('#cmd').focus()
+})
+render()
+</script></html>
