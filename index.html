@@ -146,6 +146,8 @@ html[data-career-loading] #career-loading{position:fixed;inset:0;z-index:99;disp
 .master>div>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 .5ch}
 .master p{margin:.45em 0}
 @media(max-width:540px){.master{font-size:.9em;gap:.55em}.master>div+div{padding-left:.55em}.master>div>div{margin-bottom:.35em}}
+#crt button.stay{display:block;text-align:left;width:100%;white-space:pre-wrap;line-height:1.45;min-height:44px;padding:.45em .25em;border-bottom:1px dotted currentColor}
+#crt button.stay:focus-visible,#crt button.stay:hover{color:var(--term-bg);background:var(--term-fg)}
 </style>
 <main><header><canvas aria-label="Timeshare 9900 — sunset over the resort"></canvas><nav><button id="sound">♪ Sound off</button><button type="button" id="prefs-open">Terminal settings</button><button onclick="go(29)">Company</button><button onclick="go(16)">? Help</button></nav></header>
 <div class="operator"><span id="clerk">SYS 9900</span><button id="switcher">Switch operator</button></div><section><article><div id="crt"></div></article><aside></aside></section>
@@ -788,9 +790,16 @@ function render(){
  html='Name '+inp('query',ctx.q||'',26,80)+' &nbsp; <button type="submit">Search</button>'+lookupList();prompt='Select account';focus=ctx.q?'#cmd':'#query';break;
  case 15:
  html='<h3>COMPANY '+E.label(state)+' / '+E.WEEKS+'</h3>'+table('Desk|Cases|Conflicts|Status',ready.desks.map(x=>[btn(x.code,"change('"+x.code+"')"),x.done+'/'+x.total,x.conflicts,x.done===x.total&&!x.conflicts?'CLEAR':'OPEN']))+'<b>Current desk transactions</b> '+d.actions+'<br><b>Banked company points</b> '+stat.points+'<br><br>'+d.log.slice(0,8).map(esc).join('<br>')+'<br><br>'+(state.finished?'Career milestone complete. '+btn('View results','go(29)'):ready.ready?'Enter = Review and close the company week.':'Clear all open desk cases and conflicts before closing. Use F3 or select a desk.');break;
- case 16:html='<h3>KEYBOARD WORKFLOW</h3>RG opens the resort guide and rate sheet. FX opens owner reports and inbound faxes. Change RT to EV on the owner report. Next shift, enter EX and transcribe the fax. Option 4 also opens the record by number.<br><br>WK lists Red, White and Blue weeks by resort. Book fixed owners in their deeded unit and week, semi-annual owners in their odd or even year, and float owners once per year in their season.<br><br>Type a menu number then Enter. F3 changes resort (or type its code at the main command). F4 goes back; F12 returns to main. Tab between fields.<br><br>13: enter an owner account number directly or press F2 for a name search. Type surname and Enter, then enter the account number in Select account. O owner booking history, N notes history, F1 from notes to add a note, P payment, R rental agreement, F6 contact.<br><br>7: select a reservation number, specify new unit and from/through night numbers. 5 searches a rolling 52-week calendar. 6 adds/releases blocks. 8 arrivals: C check-in, 2 edit, 5 display, M move, X cancel.<br><br>Read the shift log for each desk. Menu 15 closes the company week after ALL active resorts clear their work. New resorts join in weeks 3, 5 and 7. Reservations, blocks, owner records and totals persist. The career can span up to ten years of 52 weeks each. Choose a shorter career when starting a new one, then extend at a milestone if desired. ST opens company stats; AR opens archive; WK opens the 52-week calendar.<br><br>All data and money are fictional. No network or real processing.';break;
+ case 16:html='<h3>KEYBOARD WORKFLOW</h3>RG opens the resort guide and rate sheet. FX opens owner reports and inbound faxes. Change RT to EV on the owner report. Next shift, enter EX and transcribe the fax. Option 4 also opens the record by number.<br><br>WK lists Red, White and Blue weeks by resort. Book fixed owners in their deeded unit and week, semi-annual owners in their odd or even year, and float owners once per year in their season.<br><br>Type a menu number then Enter. F3 changes resort (or type its code at the main command). F4 goes back; F12 returns to main. Tab between fields.<br><br>13: enter an owner account number directly or press F2 for a name search. Type surname and Enter, then enter the account number in Select account. O owner booking history. Enter a listed reservation number to open it. F4 returns to the list. N notes history, F1 from notes to add a note, P payment, R rental agreement, F6 contact.<br><br>7: select a reservation number, specify new unit and from/through night numbers. 5 searches a rolling 52-week calendar. 6 adds/releases blocks. 8 arrivals: C check-in, 2 edit, 5 display, M move, X cancel.<br><br>Read the shift log for each desk. Menu 15 closes the company week after ALL active resorts clear their work. New resorts join in weeks 3, 5 and 7. Reservations, blocks, owner records and totals persist. The career can span up to ten years of 52 weeks each. Choose a shorter career when starting a new one, then extend at a milestone if desired. ST opens company stats; AR opens archive; WK opens the 52-week calendar.<br><br>All data and money are fictional. No network or real processing.';break;
  case 17:html='<mark>Start a new career?</mark><br>This replaces this browser’s career save. Export a backup in Terminal settings first if needed. The earlier campaign uses separate storage.<div class="line"><label class="field" for="careerYears">Career length</label><select id="careerYears">'+Array.from({length:E.CAREER_YEARS},(_,i)=>'<option value="'+(i+1)+'" '+(i+1===E.CAREER_YEARS?'selected':'')+'>'+(i+1)+' year'+(i?'s':'')+'</option>').join('')+'</select></div><br>Enter = Confirm &nbsp; F12 = Cancel';break;
  case 18:case 26:
+ if(ctx.paper&&o){
+  const item=ownerBookings(d,o).find(x=>x.paper&&x.id===ctx.id);
+  if(!item){html='Archived reservation unavailable.';break}
+  const [arrival,departure]=item.dates.split('–');
+  html='<h3>#'+esc(item.id)+' &nbsp; '+esc(item.type)+'</h3>Owner '+o.id+' / '+esc(o.name)+'<br>Arrival &nbsp; '+esc(arrival)+'<br>Departure '+esc(departure)+'<br>'+esc(item.summary)+'<br><br>Paper archive — read only.';
+  break;
+ }
  if(!r){html='Reservation not found.';break}
  html='<h3>#'+r.id+' &nbsp; '+esc(r.name)+' &nbsp; '+esc(E.status(d,r))+'</h3>'+esc(r.type)+' &nbsp; '+date(r.start)+' – '+date(r.start+r.rooms.length)+' &nbsp; '+r.rooms.length+' nights'+(r.owner?' / Owner '+r.owner:'')+'<br><br>'+r.rooms.map((u,k)=>date(r.start+k).slice(0,5)+' '+u).join(' &nbsp; ')+'<br><br>';
  if(r.type==='Rental')html+='Rate '+(r.rateCode||'RR')+' / '+money(E.rate(d,r.rateCode))+' nightly / '+money(E.rate(d,r.rateCode)*r.rooms.length)+' total<br>';
@@ -799,9 +808,10 @@ function render(){
  else if(E.current(r)){html+=codes('2=Edit C=Check-in M=Move X=Cancel');prompt='Action'}else html+='Historical record — read only.';break;
  case 20:if(o)html=field('Name','name',o.name,26,80)+field('Address','address',o.address,35,120)+field('Phone','phone',o.phone,18,25);break;
  case 38:if(o){
- const rows=d.res.filter(r=>r.owner===o.id||r.depositor===o.id).sort((a,b)=>b.start-a.start).map(r=>['#'+r.id+'  '+date(r.start)+'–'+date(r.start+r.rooms.length)+'  '+r.type,(r.agency||'Rm '+[...new Set(r.rooms)].join('/'))+' / '+r.name+' / '+E.status(d,r)]);
- rows.push(...(o.paperStays||[]));
- html=ownerLine+(rows.map(([a,b])=>'<div class="audit">'+esc(a)+'<br>'+esc(b)+'</div>').join('')||'No reservations on this account.');
+ const rows=ownerBookings(d,o);
+ if(rows.length)prompt='Reservation #';
+ html=ownerLine+(rows.length?'Enter a reservation number or select a stay.'+
+ rows.map(item=>btn('#'+esc(item.id)+'  '+esc(item.dates)+'  '+esc(item.type)+'<br>'+esc(item.summary),'openOwnerBooking('+Number(item.id)+')','audit stay')).join(''):'No reservations on this account.');
  }break;
  case 39:if(o)html=ownerLine+esc(E.rights(d,o))+'<br>Transfer closes this file and creates a new owner account. Clear dues and open stays first.'+field('Buyer name','buyer','',25,80)+field('Address','address','',26,120)+field('Phone','phone','',16,25)+field('Escrow paid $','escrow','',10)+field('Type DEED','approve','',4)+'Enter = Post transfer / F4 = Cancel';break;
  case 21:if(o&&!o.successor){
@@ -859,7 +869,7 @@ function render(){
  }
  let clock=480+(d.actions*4)%840;
  let extra=page===13?btn('F2 Name search','go(19)','')+(o&&!o.successor?btn('F6 Edit contact','go(20,{owner:'+o.id+'})',''):''):'';
- $('#crt').innerHTML='<div class="bar"><div>SYS 9900<br>RESORT: <strong>'+state.code+'</strong></div><h2>'+titles[page].toUpperCase()+'</h2><div>'+date(start())+'<br>'+String(Math.floor(clock/60)%12||12).padStart(2,'0')+':'+String(clock%60).padStart(2,'0')+(clock>=720?' PM':' AM')+'</div></div><form>'+html+(prompt?'<div class="line"><label for="cmd">'+esc(prompt)+' ===&gt; </label><input id="cmd" aria-label="'+esc(prompt)+'" value="'+esc(cmdValue)+'" placeholder=" " autocomplete="off"></div>':'')+'<div id="msg" role="status">'+esc(msg)+'</div><footer><button type="submit"><span>Enter</span> Submit</button>'+extra+btn('F3 Resort','resort()','')+btn('F4 Back','back()','')+btn('F12 Cancel','go(0)','')+'</footer></form>';
+ $('#crt').innerHTML='<div class="bar"><div>SYS 9900<br>RESORT: <strong>'+state.code+'</strong></div><h2>'+titles[page].toUpperCase()+'</h2><div>'+date(start())+'<br>'+String(Math.floor(clock/60)%12||12).padStart(2,'0')+':'+String(clock%60).padStart(2,'0')+(clock>=720?' PM':' AM')+'</div></div><form>'+html+(prompt?'<div class="line"><label for="cmd">'+esc(prompt)+' ===&gt; </label><input id="cmd" '+(page===38?'inputmode="numeric" ':'')+'aria-label="'+esc(prompt)+'" value="'+esc(cmdValue)+'" placeholder=" " autocomplete="off"></div>':'')+'<div id="msg" role="status">'+esc(msg)+'</div><footer><button type="submit"><span>Enter</span> Submit</button>'+extra+btn('F3 Resort','resort()','')+btn('F4 Back','back()','')+btn('F12 Cancel','go(0)','')+'</footer></form>';
  $('form').onsubmit=e=>{e.preventDefault();submit()};let el=$(focus||'#cmd')||$('form input,form select');if(el&&innerWidth>650){el.focus({preventScroll:true});el.select?.()}
  if(ctx.draft)for(const [k,v] of Object.entries(ctx.draft)){const input=$('#'+k);if(input)input.value=v}
  globalThis.onTerminalRender?.();
@@ -867,6 +877,22 @@ function render(){
 function openGuide(){ctx.draft=Object.fromEntries([...document.querySelectorAll('#crt form input,#crt form select')].map(el=>[el.id,el.value]));go(37)}
 function archivePage(n){ctx.offset=Math.max(0,(ctx.offset||0)+n);render()}
 function gridStep(n){ctx.a=Math.max(start(),Math.min(start()+E.HORIZON-7,(ctx.a??start())+n));render()}
+function ownerBookings(d,o){
+ const rows=d.res.filter(r=>r.owner===o.id||r.depositor===o.id).sort((a,b)=>b.start-a.start)
+ .map(r=>({id:r.id,dates:date(r.start)+'–'+date(r.start+r.rooms.length),type:r.type,summary:(r.agency||'Rm '+[...new Set(r.rooms)].join('/'))+' / '+r.name+' / '+E.status(d,r)}));
+ for(const [line,summary] of o.paperStays||[]){
+  const match=/^#(\d+)\s+(\S+)\s+(.+)$/.exec(line);
+  if(match)rows.push({id:Number(match[1]),dates:match[2],type:match[3],summary,paper:true});
+ }
+ return rows;
+}
+function openOwnerBooking(value){
+ if(page!==38)return;
+ const d=db(),o=E.ownerBy(d,ctx.owner),number=String(value).replace(/^#/,'');
+ const item=o&&/^\d+$/.test(number)&&ownerBookings(d,o).find(row=>row.id===Number(number));
+ if(!item){fail('Enter a reservation number listed for this owner.');$('#cmd')?.select();return}
+ go(18,{id:item.id,owner:o.id,paper:item.paper});
+}
 function action(c,id=ctx.id){
  const d=db(),r=E.byId(d,id);
  if(page===13){const p=(E.ownerBy(d,ctx.owner)?.successor?{N:22,O:38,H:38}:{N:22,O:38,H:38,D:39,A:5,P:23,R:24})[c];return p?go(p,{owner:ctx.owner}):fail('Select a listed owner action')}
@@ -893,7 +919,8 @@ function submit(){
  case 12:case 14:case 19:if(!c){ctx.q=val('query');return render()}if(!E.ownerBy(d,+c))return fail('Account not found.');return go(page===14&&!E.ownerBy(d,+c).successor?24:13,{owner:+c});
  case 15:if(state.finished)return go(29);if(!E.readiness(state).ready)return fail('Company still has open desk work.');return go(31);
  case 17:state=E.newGame(9900,+val('careerYears')||E.CAREER_YEARS);dirty=true;return go(0);
- case 18:return action(c);
+ case 38:return openOwnerBooking(c);
+ case 18:if(ctx.paper||!r||!E.current(r))return back();return action(c);
  case 20:return commit(E.updateOwner(state,d,o?.id,'contact',{name:val('name'),address:val('address'),phone:val('phone')}),13,{owner:o?.id},'Contact updated.');
  case 39:{
  if(val('approve').toUpperCase()!=='DEED')return fail('Type DEED to confirm.');
